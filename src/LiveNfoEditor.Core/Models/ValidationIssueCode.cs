@@ -5,6 +5,7 @@ public enum ValidationIssueCode
     NonConformingFilename,
     PartWithoutDay,
     DuplicateDayPart,
+    MediaBasenameConflict,
     EpisodeNumberConflict,
     EpisodeNumberOrderMismatch,
     EpisodeNumberUnavailable,

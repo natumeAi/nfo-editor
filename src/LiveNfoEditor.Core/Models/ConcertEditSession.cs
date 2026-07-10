@@ -23,6 +23,7 @@ public sealed class ConcertEditSession
         Episodes = BuildEpisodeOrder(DayGroups, UngroupedEpisodes);
 
         List<ValidationIssue> issues = [.. validationIssues ?? []];
+        issues.AddRange(BuildMediaBasenameConflictIssues(episodeSnapshot));
         issues.AddRange(BuildFilenameIssues(DayGroups, UngroupedEpisodes));
         ValidationIssues = issues.AsReadOnly();
     }
@@ -77,6 +78,38 @@ public sealed class ConcertEditSession
         return Array.AsReadOnly(orderedEpisodes);
     }
 
+    private static IEnumerable<ValidationIssue> BuildMediaBasenameConflictIssues(
+        IEnumerable<EpisodeMetadata> episodes)
+    {
+        IEnumerable<IGrouping<string, EpisodeMetadata>> basenameGroups = episodes
+            .Where(static episode => HasSupportedVideoExtension(episode.VideoFileName))
+            .GroupBy(
+                static episode => Path.GetFileNameWithoutExtension(episode.VideoFileName),
+                StringComparer.OrdinalIgnoreCase);
+
+        foreach (IGrouping<string, EpisodeMetadata> basenameGroup in basenameGroups)
+        {
+            EpisodeMetadata[] competingEpisodes = basenameGroup.ToArray();
+            bool containsMkv = competingEpisodes.Any(
+                static episode => HasExtension(episode.VideoFileName, ".mkv"));
+            bool containsStrm = competingEpisodes.Any(
+                static episode => HasExtension(episode.VideoFileName, ".strm"));
+
+            if (!containsMkv || !containsStrm)
+            {
+                continue;
+            }
+
+            foreach (EpisodeMetadata episode in competingEpisodes)
+            {
+                yield return new ValidationIssue(
+                    ValidationIssueCode.MediaBasenameConflict,
+                    ValidationIssueSeverity.Error,
+                    episode.VideoFileName);
+            }
+        }
+    }
+
     private static IEnumerable<ValidationIssue> BuildFilenameIssues(
         IEnumerable<DayGroup> dayGroups,
         IEnumerable<EpisodeMetadata> ungroupedEpisodes)
@@ -111,5 +144,18 @@ public sealed class ConcertEditSession
                 }
             }
         }
+    }
+
+    private static bool HasSupportedVideoExtension(string fileName)
+    {
+        return HasExtension(fileName, ".mkv") || HasExtension(fileName, ".strm");
+    }
+
+    private static bool HasExtension(string fileName, string extension)
+    {
+        return string.Equals(
+            Path.GetExtension(fileName),
+            extension,
+            StringComparison.OrdinalIgnoreCase);
     }
 }

@@ -81,13 +81,13 @@ public sealed class DayDateStateTests
     }
 
     [Fact]
-    public void SettingAMixedDayAppliesTheNewDateToEveryEpisode()
+    public void SettingAMixedFormatDayAppliesTheNewDateToEveryEpisode()
     {
         EpisodeMetadata first = CreateEpisode(
             "演唱会 DAY1 PART1.mkv",
             new DateOnly(2025, 5, 1));
         EpisodeMetadata second = CreateEpisode(
-            "演唱会 DAY1 PART2.mkv",
+            "演唱会 DAY1 PART2.STRM",
             new DateOnly(2025, 5, 2));
         DayGroup group = Assert.Single(CreateSession(first, second).DayGroups);
         var newDate = new DateOnly(2025, 6, 1);

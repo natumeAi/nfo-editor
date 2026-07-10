@@ -38,5 +38,6 @@ Thumbs.db
 Desktop.ini
 
 # Real media must never be committed
-*.mkv
+*.[mM][kK][vV]
+*.[sS][tT][rR][mM]
 samples/private/

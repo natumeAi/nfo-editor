@@ -4,6 +4,11 @@ namespace LiveNfoEditor.Core.Models;
 
 public sealed class EpisodeMetadata
 {
+    public EpisodeMetadata(EpisodeFilenameParseResult filenameInfo)
+        : this(filenameInfo, GetDefaultTitle(filenameInfo))
+    {
+    }
+
     public EpisodeMetadata(
         EpisodeFilenameParseResult filenameInfo,
         string title,
@@ -43,5 +48,12 @@ public sealed class EpisodeMetadata
     internal void SetDayGroupAiredDate(DateOnly? airedDate)
     {
         AiredDate = airedDate;
+    }
+
+    private static string GetDefaultTitle(EpisodeFilenameParseResult filenameInfo)
+    {
+        ArgumentNullException.ThrowIfNull(filenameInfo);
+
+        return Path.GetFileNameWithoutExtension(filenameInfo.FileName);
     }
 }

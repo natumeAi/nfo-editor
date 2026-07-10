@@ -25,6 +25,22 @@ public sealed class FilenameParserTests
         Assert.Equal(EpisodeFilenameGroupingKind.Day, result.GroupingKind);
     }
 
+    [Theory]
+    [InlineData("演唱会 DAY3 PART2.strm", 3, 2)]
+    [InlineData("演唱会 DAY04 PART005.STRM", 4, 5)]
+    public void ParseRecognizesDayAndPartForStrmExtensions(
+        string fileName,
+        int expectedDay,
+        int expectedPart)
+    {
+        EpisodeFilenameParseResult result = parser.Parse(fileName);
+
+        Assert.Equal(fileName, result.FileName);
+        Assert.Equal(expectedDay, result.DayNumber);
+        Assert.Equal(expectedPart, result.PartNumber);
+        Assert.Equal(EpisodeFilenameGroupingKind.Day, result.GroupingKind);
+    }
+
     [Fact]
     public void ParseUsesTheLastMarkerGroupNearTheEndOfTheFilename()
     {

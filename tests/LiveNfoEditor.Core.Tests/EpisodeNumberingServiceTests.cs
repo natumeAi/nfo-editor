@@ -113,12 +113,12 @@ public sealed class EpisodeNumberingServiceTests
     }
 
     [Fact]
-    public void AssignAllMissingNumbersUsesDayAndPartOrderInsteadOfInputOrder()
+    public void AssignAllMissingNumbersUsesUnifiedDayAndPartOrderForMkvAndStrm()
     {
-        EpisodeMetadata dayTwoPartTwo = CreateEpisode("演唱会 DAY2 PART2.mkv");
+        EpisodeMetadata dayTwoPartTwo = CreateEpisode("演唱会 DAY2 PART2.strm");
         EpisodeMetadata dayOnePartTwo = CreateEpisode("演唱会 DAY1 PART2.mkv");
         EpisodeMetadata dayTwoPartOne = CreateEpisode("演唱会 DAY2 PART1.mkv");
-        EpisodeMetadata dayOnePartOne = CreateEpisode("演唱会 DAY1 PART1.mkv");
+        EpisodeMetadata dayOnePartOne = CreateEpisode("演唱会 DAY1 PART1.STRM");
         ConcertEditSession session = CreateSession(
             dayTwoPartTwo,
             dayOnePartTwo,
