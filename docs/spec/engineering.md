@@ -36,6 +36,10 @@
 - `INfoSaveProblemMapper`
 - `INfoSavePlanService`
 - `INfoSaveOrchestrator`
+- `IImageAssetScanner`
+- `IImageFileConflictDetector`
+- `IImageFileSaveService`
+- `IImageSavePlanService`
 - `ISettingsService`
 - `IAppLogService`
 
@@ -51,6 +55,8 @@
 - 文件读写必须集中在 Infrastructure 服务中。
 - 图片实际格式识别和降采样使用 Infrastructure 内部的 Windows Imaging Component / `BitmapDecoder`；Core 和公共服务结果保持 WPF-free，不暴露 `BitmapSource`、解码器、流或其他持有文件句柄的对象。
 - 图片公共契约只包含不可变请求、用途、实际格式、结构化状态、规范文件名和只读 BGRA32 预览快照；WIC 对象和图片文件访问抽象均保持在 Infrastructure 内部。同步 WIC 工作在后台任务中执行，阈值、路径和取消检查位于解码与分配之前，具体兼容边界由[图片权威规范](images-portability.md#83-内容检查与只读预览工程边界)拥有。
+- 图片会话、受管变体快照、替换/删除意图、保存计划、冲突分类和逐项结果位于 Core，且保持不可变或防御性复制；目录枚举、SHA-256、源图复检、临时复制、替换、移动和删除只在 Infrastructure 实现。
+- 图片读取、快照和写入使用独立于 NFO 的窄接口。图片写入服务直接调用 `IImageAssetService` 复检所选源和已关闭的稳定临时副本，不复制 WIC 解码、实际格式判断或防护阈值。
 - NFO 元数据探测、内容读取、临时文件写入/刷新/关闭、替换、移动和清理通过 Core 契约注入；Core 只定义不可变快照、请求和结构化结果，不执行真实文件操作或内容哈希。
 - 保存计划直接封装 3C 候选和 3D 单文件请求；多文件编排逐项调用 `INfoFileSaveService`，不得复制 XML、路径验证或文件提交规则，也不得在 WPF、View 或 code-behind 中实现业务判断。
 - App 可见的保存问题和批次结果不得引用包含目标路径或候选正文的计划对象，也不得携带异常文本、凭据、正文或未脱敏 NAS 路径；重试由调用方显式传入原计划、最新批次结果和所选项目。
@@ -63,6 +69,7 @@
 
 - 所有派生目标路径必须验证仍位于用户选择的演唱会根目录。
 - 临时文件名包含应用前缀和随机标识，不能与媒体文件混淆。
+- 图片临时文件和规范目标使用封闭的 `.jpg` / `.png` 提交白名单；`.jpeg` 仅作为可扫描、复核和清理的既有受管变体。图片临时文件与目标必须同目录、同扩展名，且均为所选根目录直接子项。
 - 使用结构化 API 处理 XML、JSON 和路径。
 - 写文件前先验证，写文件后确认流已刷新和关闭。
 - 图片预览不得长期持有文件句柄。

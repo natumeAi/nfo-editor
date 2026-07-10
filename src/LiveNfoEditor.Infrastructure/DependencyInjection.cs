@@ -20,6 +20,12 @@ public static class DependencyInjection
         services.AddSingleton<IConcertFolderFileSystem, SystemConcertFolderFileSystem>();
         services.AddSingleton<IConcertFolderScanner, ConcertFolderScanner>();
         services.AddSingleton<IImageAssetService, ImageAssetService>();
+        services.AddSingleton<IImageFileReadOperations, SystemImageFileReadOperations>();
+        services.AddSingleton<IImageAssetScanner, ImageAssetScanner>();
+        services.AddSingleton<IImageFileConflictDetector, ImageFileConflictDetector>();
+        services.AddSingleton<IImageFileWriteOperations, SystemImageFileWriteOperations>();
+        services.AddSingleton<IImageFileSaveService, ImageFileSaveService>();
+        services.AddSingleton<IImageSavePlanService, ImageSavePlanService>();
         services.AddSingleton<INfoFileSystem, SystemNfoFileSystem>();
         services.AddSingleton<INfoFileMetadataProvider, SystemNfoFileMetadataProvider>();
         services.AddSingleton<INfoFileWriteOperations, SystemNfoFileWriteOperations>();

@@ -121,7 +121,19 @@ public sealed class ImageContractTests
     [Fact]
     public void PublicImageAsyncMethodsUseSuffixAndCancellationToken()
     {
-        MethodInfo[] methods = typeof(IImageAssetService).GetMethods();
+        Type[] serviceTypes =
+        [
+            typeof(IImageAssetService),
+            typeof(IImageAssetScanner),
+            typeof(IImageFileReadOperations),
+            typeof(IImageFileConflictDetector),
+            typeof(IImageFileWriteOperations),
+            typeof(IImageTemporaryFile),
+            typeof(IImageFileSaveService),
+        ];
+        MethodInfo[] methods = serviceTypes
+            .SelectMany(static type => type.GetMethods())
+            .ToArray();
 
         Assert.All(
             methods,
@@ -132,6 +144,24 @@ public sealed class ImageContractTests
                     typeof(CancellationToken),
                     method.GetParameters()[^1].ParameterType);
             });
+    }
+
+    [Fact]
+    public void ImageContractsDoNotReuseNfoWriteBoundaries()
+    {
+        Assembly coreAssembly = typeof(ImageAssetPurpose).Assembly;
+        Type[] imageTypes = coreAssembly.GetExportedTypes()
+            .Where(static type => type.Namespace == "LiveNfoEditor.Core.Images")
+            .ToArray();
+
+        Assert.All(
+            imageTypes,
+            type => Assert.DoesNotContain(
+                GetPublicSignatureTypes(type),
+                static signatureType => string.Equals(
+                    signatureType.Namespace,
+                    "LiveNfoEditor.Core.Nfo",
+                    StringComparison.Ordinal)));
     }
 
     private static IEnumerable<Type> GetPublicSignatureTypes(Type type)

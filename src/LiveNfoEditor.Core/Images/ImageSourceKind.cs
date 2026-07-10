@@ -4,4 +4,5 @@ public enum ImageSourceKind
 {
     ManagedAsset,
     ExplicitUserSelection,
+    ApplicationTemporaryCopy,
 }

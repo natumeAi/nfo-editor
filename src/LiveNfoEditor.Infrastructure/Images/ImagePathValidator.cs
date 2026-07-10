@@ -4,8 +4,6 @@ namespace LiveNfoEditor.Infrastructure.Images;
 
 internal static class ImagePathValidator
 {
-    private static readonly string[] ManagedExtensions = [".jpg", ".jpeg", ".png"];
-
     public static ImageInspectionStatus? TryNormalizeSourcePath(
         ImageReadRequest request,
         out string normalizedSourcePath)
@@ -50,16 +48,29 @@ internal static class ImagePathValidator
                 || !string.Equals(
                     NormalizeDirectoryPath(sourceDirectory),
                     normalizedRoot,
-                    StringComparison.OrdinalIgnoreCase)
-                || !IsManagedFileName(
-                    Path.GetFileName(normalizedSourcePath),
-                    request.Purpose))
+                    StringComparison.OrdinalIgnoreCase))
             {
                 normalizedSourcePath = string.Empty;
                 return ImageInspectionStatus.PathNotAllowed;
             }
 
-            return null;
+            string sourceFileName = Path.GetFileName(normalizedSourcePath);
+            bool sourceIsAllowed = request.SourceKind switch
+            {
+                ImageSourceKind.ManagedAsset =>
+                    IsManagedFileName(sourceFileName, request.Purpose),
+                ImageSourceKind.ApplicationTemporaryCopy =>
+                    ImageManagedPathRules.IsApplicationTemporaryFileName(
+                        sourceFileName),
+                _ => false,
+            };
+            if (sourceIsAllowed)
+            {
+                return null;
+            }
+
+            normalizedSourcePath = string.Empty;
+            return ImageInspectionStatus.PathNotAllowed;
         }
         catch (Exception exception) when (ImageReadExceptionMapper.IsPathFailure(exception))
         {
@@ -103,23 +114,12 @@ internal static class ImagePathValidator
         string fileName,
         ImageAssetPurpose purpose)
     {
-        string expectedBaseName = purpose == ImageAssetPurpose.Poster
-            ? "poster"
-            : "fanart";
-        return string.Equals(
-                Path.GetFileNameWithoutExtension(fileName),
-                expectedBaseName,
-                StringComparison.OrdinalIgnoreCase)
-            && ManagedExtensions.Contains(
-                Path.GetExtension(fileName),
-                StringComparer.OrdinalIgnoreCase);
+        return ImageManagedPathRules.IsManagedFileName(fileName, purpose);
     }
 
     private static bool HasMediaExtension(string filePath)
     {
-        string extension = Path.GetExtension(filePath);
-        return string.Equals(extension, ".mkv", StringComparison.OrdinalIgnoreCase)
-            || string.Equals(extension, ".strm", StringComparison.OrdinalIgnoreCase);
+        return ImageManagedPathRules.HasMediaExtension(filePath);
     }
 
     private static string NormalizeDirectoryPath(string path)

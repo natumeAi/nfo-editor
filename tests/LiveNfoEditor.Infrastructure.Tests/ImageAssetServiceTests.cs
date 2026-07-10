@@ -426,6 +426,50 @@ public sealed class ImageAssetServiceTests
         Assert.Equal(0, fileAccess.OpenCount);
     }
 
+    [Fact]
+    public async Task ApplicationTemporaryCopyMustBeAnOwnedDirectChild()
+    {
+        using var rootDirectory = new TemporaryDirectory();
+        using var outsideDirectory = new TemporaryDirectory();
+        string temporaryFileName =
+            SystemImageFileWriteOperations.TemporaryFilePrefix
+            + Guid.NewGuid().ToString("N")
+            + ".png";
+        string validPath = rootDirectory.GetPath(temporaryFileName);
+        ArtificialImageFiles.Write(validPath, ImageActualFormat.Png);
+
+        ImageInspectionResult valid = await new ImageAssetService().InspectAsync(
+            CreateRequest(
+                rootDirectory.RootPath,
+                validPath,
+                ImageAssetPurpose.Poster,
+                ImageSourceKind.ApplicationTemporaryCopy),
+            TestContext.Current.CancellationToken);
+
+        var fileAccess = new RecordingImageFileAccess(
+            static _ => throw new InvalidOperationException("Must not open."));
+        var guardedService = new ImageAssetService(fileAccess);
+        ImageInspectionResult outside = await guardedService.InspectAsync(
+            CreateRequest(
+                rootDirectory.RootPath,
+                outsideDirectory.GetPath(temporaryFileName),
+                ImageAssetPurpose.Poster,
+                ImageSourceKind.ApplicationTemporaryCopy),
+            TestContext.Current.CancellationToken);
+        ImageInspectionResult wrongPrefix = await guardedService.InspectAsync(
+            CreateRequest(
+                rootDirectory.RootPath,
+                rootDirectory.GetPath("selected.png"),
+                ImageAssetPurpose.Poster,
+                ImageSourceKind.ApplicationTemporaryCopy),
+            TestContext.Current.CancellationToken);
+
+        Assert.True(valid.IsSuccess);
+        Assert.Equal(ImageInspectionStatus.PathNotAllowed, outside.Status);
+        Assert.Equal(ImageInspectionStatus.PathNotAllowed, wrongPrefix.Status);
+        Assert.Equal(0, fileAccess.OpenCount);
+    }
+
     [Theory]
     [InlineData("entry.mkv")]
     [InlineData("entry.MKV")]

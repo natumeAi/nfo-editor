@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using LiveNfoEditor.Core.Images;
 using LiveNfoEditor.Core.Parsing;
 
 namespace LiveNfoEditor.Core.Models;
@@ -9,7 +10,8 @@ public sealed class ConcertEditSession
         string concertDirectory,
         ShowMetadata show,
         IEnumerable<EpisodeMetadata> episodes,
-        IEnumerable<ValidationIssue>? validationIssues = null)
+        IEnumerable<ValidationIssue>? validationIssues = null,
+        ImageSessionState? images = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(concertDirectory);
         ArgumentNullException.ThrowIfNull(show);
@@ -18,6 +20,7 @@ public sealed class ConcertEditSession
         EpisodeMetadata[] episodeSnapshot = episodes.ToArray();
         ConcertDirectory = concertDirectory;
         Show = show;
+        Images = images ?? ImageSessionState.Empty;
         DayGroups = BuildDayGroups(episodeSnapshot);
         UngroupedEpisodes = BuildUngroupedEpisodes(episodeSnapshot);
         Episodes = BuildEpisodeOrder(DayGroups, UngroupedEpisodes);
@@ -31,6 +34,8 @@ public sealed class ConcertEditSession
     public string ConcertDirectory { get; }
 
     public ShowMetadata Show { get; }
+
+    public ImageSessionState Images { get; }
 
     public IReadOnlyList<EpisodeMetadata> Episodes { get; }
 

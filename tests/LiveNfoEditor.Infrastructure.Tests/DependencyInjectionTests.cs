@@ -43,6 +43,12 @@ public sealed class DependencyInjectionTests
         AssertService<IConcertFolderFileSystem, SystemConcertFolderFileSystem>(services);
         AssertService<IConcertFolderScanner, ConcertFolderScanner>(services);
         AssertService<IImageAssetService, ImageAssetService>(services);
+        AssertService<IImageFileReadOperations, SystemImageFileReadOperations>(services);
+        AssertService<IImageAssetScanner, ImageAssetScanner>(services);
+        AssertService<IImageFileConflictDetector, ImageFileConflictDetector>(services);
+        AssertService<IImageFileWriteOperations, SystemImageFileWriteOperations>(services);
+        AssertService<IImageFileSaveService, ImageFileSaveService>(services);
+        AssertService<IImageSavePlanService, ImageSavePlanService>(services);
         AssertService<INfoFileSystem, SystemNfoFileSystem>(services);
         AssertService<INfoFileMetadataProvider, SystemNfoFileMetadataProvider>(services);
         AssertService<INfoFileWriteOperations, SystemNfoFileWriteOperations>(services);
@@ -54,7 +60,7 @@ public sealed class DependencyInjectionTests
         AssertService<INfoSaveProblemMapper, NfoSaveProblemMapper>(services);
         AssertService<INfoSavePlanService, NfoSavePlanService>(services);
         AssertService<INfoSaveOrchestrator, NfoSaveOrchestrator>(services);
-        Assert.Equal(15, services.Count);
+        Assert.Equal(21, services.Count);
     }
 
     [Fact]
@@ -73,6 +79,14 @@ public sealed class DependencyInjectionTests
         Assert.IsType<NfoDocumentService>(provider.GetRequiredService<INfoDocumentService>());
         Assert.IsType<ImageAssetService>(
             provider.GetRequiredService<IImageAssetService>());
+        Assert.IsType<ImageAssetScanner>(
+            provider.GetRequiredService<IImageAssetScanner>());
+        Assert.IsType<ImageFileConflictDetector>(
+            provider.GetRequiredService<IImageFileConflictDetector>());
+        Assert.IsType<ImageFileSaveService>(
+            provider.GetRequiredService<IImageFileSaveService>());
+        Assert.IsType<ImageSavePlanService>(
+            provider.GetRequiredService<IImageSavePlanService>());
         Assert.IsType<NfoFileConflictDetector>(
             provider.GetRequiredService<INfoFileConflictDetector>());
         Assert.IsType<NfoFileSaveService>(
