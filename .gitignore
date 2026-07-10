@@ -1,0 +1,42 @@
+# Build output
+[Bb]in/
+[Oo]bj/
+[Aa]rtifacts/
+[Dd]ebug*/
+[Rr]elease*/
+[Pp]ublish/
+
+# Test output
+[Tt]est[Rr]esults/
+*.trx
+coverage/
+
+# IDE and user state
+.vs/
+.idea/
+.vscode/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+_ReSharper*/
+*.DotSettings.user
+
+# NuGet and packages
+.nuget/
+packages/
+*.nupkg
+*.snupkg
+
+# Runtime and local diagnostics
+*.log
+Data/
+
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Real media must never be committed
+*.mkv
+samples/private/

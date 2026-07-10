@@ -1,0 +1,56 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{827E0CD3-B72D-47B6-A68D-7590B98EB39B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LiveNfoEditor.App", "src\LiveNfoEditor.App\LiveNfoEditor.App.csproj", "{46CD0DF6-88E7-4072-9501-E42D0BDCF867}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LiveNfoEditor.Core", "src\LiveNfoEditor.Core\LiveNfoEditor.Core.csproj", "{3863861B-D478-42F2-B43E-D3218C9879F4}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LiveNfoEditor.Infrastructure", "src\LiveNfoEditor.Infrastructure\LiveNfoEditor.Infrastructure.csproj", "{DD45F4B2-CD8C-4C58-968E-889047163E19}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{0AB3BF05-4346-4AA6-1389-037BE0695223}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LiveNfoEditor.Core.Tests", "tests\LiveNfoEditor.Core.Tests\LiveNfoEditor.Core.Tests.csproj", "{5CD8FE3C-3FAD-4C89-9704-E89AF6F46EFA}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LiveNfoEditor.Infrastructure.Tests", "tests\LiveNfoEditor.Infrastructure.Tests\LiveNfoEditor.Infrastructure.Tests.csproj", "{27A4C90C-67C7-4E85-8697-E9AAB655540C}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|x64 = Debug|x64
+		Release|x64 = Release|x64
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{46CD0DF6-88E7-4072-9501-E42D0BDCF867}.Debug|x64.ActiveCfg = Debug|x64
+		{46CD0DF6-88E7-4072-9501-E42D0BDCF867}.Debug|x64.Build.0 = Debug|x64
+		{46CD0DF6-88E7-4072-9501-E42D0BDCF867}.Release|x64.ActiveCfg = Release|x64
+		{46CD0DF6-88E7-4072-9501-E42D0BDCF867}.Release|x64.Build.0 = Release|x64
+		{3863861B-D478-42F2-B43E-D3218C9879F4}.Debug|x64.ActiveCfg = Debug|x64
+		{3863861B-D478-42F2-B43E-D3218C9879F4}.Debug|x64.Build.0 = Debug|x64
+		{3863861B-D478-42F2-B43E-D3218C9879F4}.Release|x64.ActiveCfg = Release|x64
+		{3863861B-D478-42F2-B43E-D3218C9879F4}.Release|x64.Build.0 = Release|x64
+		{DD45F4B2-CD8C-4C58-968E-889047163E19}.Debug|x64.ActiveCfg = Debug|x64
+		{DD45F4B2-CD8C-4C58-968E-889047163E19}.Debug|x64.Build.0 = Debug|x64
+		{DD45F4B2-CD8C-4C58-968E-889047163E19}.Release|x64.ActiveCfg = Release|x64
+		{DD45F4B2-CD8C-4C58-968E-889047163E19}.Release|x64.Build.0 = Release|x64
+		{5CD8FE3C-3FAD-4C89-9704-E89AF6F46EFA}.Debug|x64.ActiveCfg = Debug|x64
+		{5CD8FE3C-3FAD-4C89-9704-E89AF6F46EFA}.Debug|x64.Build.0 = Debug|x64
+		{5CD8FE3C-3FAD-4C89-9704-E89AF6F46EFA}.Release|x64.ActiveCfg = Release|x64
+		{5CD8FE3C-3FAD-4C89-9704-E89AF6F46EFA}.Release|x64.Build.0 = Release|x64
+		{27A4C90C-67C7-4E85-8697-E9AAB655540C}.Debug|x64.ActiveCfg = Debug|x64
+		{27A4C90C-67C7-4E85-8697-E9AAB655540C}.Debug|x64.Build.0 = Debug|x64
+		{27A4C90C-67C7-4E85-8697-E9AAB655540C}.Release|x64.ActiveCfg = Release|x64
+		{27A4C90C-67C7-4E85-8697-E9AAB655540C}.Release|x64.Build.0 = Release|x64
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{46CD0DF6-88E7-4072-9501-E42D0BDCF867} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
+		{3863861B-D478-42F2-B43E-D3218C9879F4} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
+		{DD45F4B2-CD8C-4C58-968E-889047163E19} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
+		{5CD8FE3C-3FAD-4C89-9704-E89AF6F46EFA} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
+		{27A4C90C-67C7-4E85-8697-E9AAB655540C} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
+	EndGlobalSection
+EndGlobal
