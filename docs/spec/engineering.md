@@ -49,6 +49,7 @@
 - 除 WPF 必需事件处理外不使用 `async void`。
 - View 不直接访问文件系统，ViewModel 不直接操作 `XDocument`。
 - 文件读写必须集中在 Infrastructure 服务中。
+- 图片实际格式识别和降采样使用 Infrastructure 内部的 Windows Imaging Component / `BitmapDecoder`；Core 和公共服务结果保持 WPF-free，不暴露 `BitmapSource`、解码器、流或其他持有文件句柄的对象。
 - NFO 元数据探测、内容读取、临时文件写入/刷新/关闭、替换、移动和清理通过 Core 契约注入；Core 只定义不可变快照、请求和结构化结果，不执行真实文件操作或内容哈希。
 - 保存计划直接封装 3C 候选和 3D 单文件请求；多文件编排逐项调用 `INfoFileSaveService`，不得复制 XML、路径验证或文件提交规则，也不得在 WPF、View 或 code-behind 中实现业务判断。
 - App 可见的保存问题和批次结果不得引用包含目标路径或候选正文的计划对象，也不得携带异常文本、凭据、正文或未脱敏 NAS 路径；重试由调用方显式传入原计划、最新批次结果和所选项目。
