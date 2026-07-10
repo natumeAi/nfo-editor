@@ -120,6 +120,14 @@ internal static partial class NfoTextInspector
             return true;
         }
 
+        if (bytes.Contains((byte)0))
+        {
+            encodingKind = default;
+            encoding = null!;
+            preambleLength = 0;
+            return false;
+        }
+
         encodingKind = NfoTextEncoding.Utf8;
         encoding = StrictUtf8;
         preambleLength = 0;
