@@ -3,6 +3,8 @@
     <OutputType>Exe</OutputType>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
+    <RunSlowTests Condition="'$(RunSlowTests)' == ''">false</RunSlowTests>
+    <VSTestTestCaseFilter Condition="'$(RunSlowTests)' != 'true' and '$(VSTestTestCaseFilter)' == ''">Speed!=Slow</VSTestTestCaseFilter>
   </PropertyGroup>
 
   <ItemGroup>

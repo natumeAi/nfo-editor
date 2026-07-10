@@ -4,6 +4,13 @@ namespace LiveNfoEditor.Core.Tests;
 
 public sealed class NfoSaveContractTests
 {
+    public enum InvalidSaveResultCase
+    {
+        SavedWithoutCommit,
+        ReplaceFailedWithoutOutcome,
+        CanceledAfterMove,
+    }
+
     [Fact]
     public void ExistingSnapshotNormalizesTimestampAndHash()
     {
@@ -96,36 +103,43 @@ public sealed class NfoSaveContractTests
         Assert.Equal([NfoSaveRecoveryAction.Retry], result.RecoveryActions);
     }
 
-    [Fact]
-    public void SaveResultRejectsContradictoryCommittedState()
+    [Theory]
+    [InlineData(InvalidSaveResultCase.SavedWithoutCommit)]
+    [InlineData(InvalidSaveResultCase.ReplaceFailedWithoutOutcome)]
+    [InlineData(InvalidSaveResultCase.CanceledAfterMove)]
+    public void SaveResultRejectsContradictoryCommittedState(
+        InvalidSaveResultCase testCase)
     {
-        Assert.Throws<ArgumentException>(
-            () => NfoSaveResult.Create(NfoSaveStatus.Saved));
-        Assert.Throws<ArgumentException>(
-            () => NfoSaveResult.Create(
+        Action create = testCase switch
+        {
+            InvalidSaveResultCase.SavedWithoutCommit =>
+                () => NfoSaveResult.Create(NfoSaveStatus.Saved),
+            InvalidSaveResultCase.ReplaceFailedWithoutOutcome =>
+                () => NfoSaveResult.Create(
                 NfoSaveStatus.ReplaceFailed,
                 NfoTargetState.Existing,
-                NfoTemporaryFileStage.Closed));
-        Assert.Throws<ArgumentException>(
-            () => NfoSaveResult.Create(
+                NfoTemporaryFileStage.Closed),
+            InvalidSaveResultCase.CanceledAfterMove =>
+                () => NfoSaveResult.Create(
                 NfoSaveStatus.Canceled,
-                targetWriteOutcome: NfoTargetWriteOutcome.Moved));
+                targetWriteOutcome: NfoTargetWriteOutcome.Moved),
+            _ => throw new ArgumentOutOfRangeException(nameof(testCase)),
+        };
+
+        Assert.Throws<ArgumentException>(create);
     }
 
-    [Fact]
-    public void ConflictResultRejectsContradictoryTargetState()
+    [Theory]
+    [InlineData(NfoFileConflictStatus.Unchanged, NfoTargetState.Unknown)]
+    [InlineData(NfoFileConflictStatus.TargetDeleted, NfoTargetState.Existing)]
+    [InlineData(NfoFileConflictStatus.ContentChanged, NfoTargetState.Existing)]
+    public void ConflictResultRejectsContradictoryTargetState(
+        NfoFileConflictStatus conflictStatus,
+        NfoTargetState targetState)
     {
         Assert.Throws<ArgumentException>(
             () => new NfoFileConflictResult(
-                NfoFileConflictStatus.Unchanged,
-                NfoTargetState.Unknown));
-        Assert.Throws<ArgumentException>(
-            () => new NfoFileConflictResult(
-                NfoFileConflictStatus.TargetDeleted,
-                NfoTargetState.Existing));
-        Assert.Throws<ArgumentException>(
-            () => new NfoFileConflictResult(
-                NfoFileConflictStatus.ContentChanged,
-                NfoTargetState.Existing));
+                conflictStatus,
+                targetState));
     }
 }

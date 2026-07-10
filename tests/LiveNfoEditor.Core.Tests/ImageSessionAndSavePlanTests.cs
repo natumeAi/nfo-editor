@@ -5,6 +5,13 @@ namespace LiveNfoEditor.Core.Tests;
 
 public sealed class ImageSessionAndSavePlanTests
 {
+    public enum InvalidImageSaveResultCase
+    {
+        SavedWithoutCommit,
+        CanceledAfterMove,
+        MoveFailedBeforeClose,
+    }
+
     private static readonly DateTimeOffset SnapshotTime =
         new(2026, 7, 10, 12, 0, 0, TimeSpan.FromHours(8));
 
@@ -42,8 +49,12 @@ public sealed class ImageSessionAndSavePlanTests
             () => new ImageReplacementSource(@"X:\picked.jpg", failure));
     }
 
-    [Fact]
-    public void ReplacementAndDeletionInputsAreMutuallyExclusive()
+    [Theory]
+    [InlineData(ImageSaveOperation.Delete, true)]
+    [InlineData(ImageSaveOperation.Replace, false)]
+    public void ReplacementAndDeletionInputsAreMutuallyExclusive(
+        ImageSaveOperation operation,
+        bool includeReplacement)
     {
         ImageReplacementSource replacement = CreateReplacement(
             ImageAssetPurpose.Poster,
@@ -54,20 +65,16 @@ public sealed class ImageSessionAndSavePlanTests
             () => new ImageSaveRequest(
                 @"X:\concert",
                 ImageAssetPurpose.Poster,
-                ImageSaveOperation.Delete,
+                operation,
                 [],
-                replacement));
-        Assert.Throws<ArgumentException>(
-            () => new ImageSaveRequest(
-                @"X:\concert",
-                ImageAssetPurpose.Poster,
-                ImageSaveOperation.Replace,
-                [],
-                replacementSource: null));
+                includeReplacement ? replacement : null));
     }
 
-    [Fact]
-    public void EditStateRejectsAssetsAndReplacementForAnotherPurpose()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void EditStateRejectsAssetsAndReplacementForAnotherPurpose(
+        bool useMismatchedAsset)
     {
         ImageManagedAsset fanart = CreateAsset(
             "fanart.jpg",
@@ -77,15 +84,14 @@ public sealed class ImageSessionAndSavePlanTests
             ImageActualFormat.Jpeg,
             @"X:\fanart.jpg");
 
-        Assert.Throws<ArgumentException>(
-            () => new ImageEditState(
-                ImageAssetPurpose.Poster,
-                [fanart]));
-        Assert.Throws<ArgumentException>(
-            () => new ImageEditState(
+        Action create = useMismatchedAsset
+            ? () => _ = new ImageEditState(ImageAssetPurpose.Poster, [fanart])
+            : () => _ = new ImageEditState(
                 ImageAssetPurpose.Poster,
                 [],
-                ImageEditIntent.Replace(fanartReplacement)));
+                ImageEditIntent.Replace(fanartReplacement));
+
+        Assert.Throws<ArgumentException>(create);
     }
 
     [Fact]
@@ -121,15 +127,26 @@ public sealed class ImageSessionAndSavePlanTests
         Assert.Equal(ImageEditIntentKind.Keep, session.Images.Poster.Intent.Kind);
     }
 
-    [Fact]
-    public void SavePlanExcludesKeepAndDeleteWhenNothingExists()
+    [Theory]
+    [InlineData(ImageAssetPurpose.Poster, ImageEditIntentKind.Keep)]
+    [InlineData(ImageAssetPurpose.Fanart, ImageEditIntentKind.Delete)]
+    public void SavePlanExcludesUnchangedStateWhenNothingExists(
+        ImageAssetPurpose purpose,
+        ImageEditIntentKind intentKind)
     {
+        var testedState = new ImageEditState(
+            purpose,
+            [],
+            intentKind == ImageEditIntentKind.Delete
+                ? ImageEditIntent.Delete()
+                : null);
         var session = new ImageSessionState(
-            new ImageEditState(ImageAssetPurpose.Poster, []),
-            new ImageEditState(
-                ImageAssetPurpose.Fanart,
-                [],
-                ImageEditIntent.Delete()));
+            purpose == ImageAssetPurpose.Poster
+                ? testedState
+                : new ImageEditState(ImageAssetPurpose.Poster, []),
+            purpose == ImageAssetPurpose.Fanart
+                ? testedState
+                : new ImageEditState(ImageAssetPurpose.Fanart, []));
         var service = new ImageSavePlanService();
 
         ImageSavePlan plan = service.CreatePlan(@"X:\concert", session);
@@ -162,16 +179,29 @@ public sealed class ImageSessionAndSavePlanTests
         Assert.Equal(2, item.ExpectedAssets.Count);
     }
 
-    [Fact]
-    public void SavePlanTreatsTheSoleCanonicalSourceTargetAsNoOperation()
+    [Theory]
+    [InlineData(false, 0)]
+    [InlineData(true, 1)]
+    public void SavePlanHandlesCanonicalSourceTargetAccordingToRemainingVariants(
+        bool includeVariantToClean,
+        int expectedItemCount)
     {
         ImageReplacementSource replacement = CreateReplacement(
             ImageAssetPurpose.Poster,
             ImageActualFormat.Jpeg,
             @"X:\concert\poster.jpg");
+        var currentAssets = new List<ImageManagedAsset>
+        {
+            CreateAsset("POSTER.JPG", ImageAssetPurpose.Poster),
+        };
+        if (includeVariantToClean)
+        {
+            currentAssets.Add(CreateAsset("poster.png", ImageAssetPurpose.Poster));
+        }
+
         var poster = new ImageEditState(
             ImageAssetPurpose.Poster,
-            [CreateAsset("POSTER.JPG", ImageAssetPurpose.Poster)],
+            currentAssets,
             ImageEditIntent.Replace(replacement));
         var session = new ImageSessionState(
             poster,
@@ -181,46 +211,21 @@ public sealed class ImageSessionAndSavePlanTests
             @"X:\concert",
             session);
 
-        Assert.Empty(plan.Items);
+        Assert.Equal(expectedItemCount, plan.Items.Count);
+        if (includeVariantToClean)
+        {
+            ImageSaveRequest item = Assert.Single(plan.Items);
+            Assert.Equal(ImageSaveOperation.Replace, item.Operation);
+            Assert.Equal(2, item.ExpectedAssets.Count);
+        }
     }
 
     [Fact]
-    public void SavePlanKeepsSameTargetReplacementWhenVariantsNeedCleanup()
+    public void SavePlanCarriesTheStageFourAInspectionWithoutRecomputingIt()
     {
         ImageReplacementSource replacement = CreateReplacement(
             ImageAssetPurpose.Poster,
             ImageActualFormat.Jpeg,
-            @"X:\concert\poster.jpg");
-        var poster = new ImageEditState(
-            ImageAssetPurpose.Poster,
-            [
-                CreateAsset("poster.jpg", ImageAssetPurpose.Poster),
-                CreateAsset("poster.png", ImageAssetPurpose.Poster),
-            ],
-            ImageEditIntent.Replace(replacement));
-        var session = new ImageSessionState(
-            poster,
-            new ImageEditState(ImageAssetPurpose.Fanart, []));
-
-        ImageSaveRequest item = Assert.Single(
-            new ImageSavePlanService()
-                .CreatePlan(@"X:\concert", session)
-                .Items);
-
-        Assert.Equal(ImageSaveOperation.Replace, item.Operation);
-        Assert.Equal(2, item.ExpectedAssets.Count);
-    }
-
-    [Theory]
-    [InlineData(ImageActualFormat.Jpeg, "poster.jpg")]
-    [InlineData(ImageActualFormat.Png, "poster.png")]
-    public void SavePlanReusesStageFourAActualFormatAndCanonicalName(
-        ImageActualFormat actualFormat,
-        string expectedTargetName)
-    {
-        ImageReplacementSource replacement = CreateReplacement(
-            ImageAssetPurpose.Poster,
-            actualFormat,
             @"X:\picked.wrong-extension");
         var poster = new ImageEditState(
             ImageAssetPurpose.Poster,
@@ -236,9 +241,7 @@ public sealed class ImageSessionAndSavePlanTests
                 .Items);
 
         Assert.Same(replacement, item.ReplacementSource);
-        Assert.Equal(
-            expectedTargetName,
-            item.ReplacementSource!.Inspection.CanonicalFileName);
+        Assert.Same(replacement.Inspection, item.ReplacementSource!.Inspection);
     }
 
     [Fact]
@@ -296,25 +299,35 @@ public sealed class ImageSessionAndSavePlanTests
                 || property.Name.Contains("Path", StringComparison.Ordinal));
     }
 
-    [Fact]
-    public void SaveResultRejectsContradictoryCommitState()
+    [Theory]
+    [InlineData(InvalidImageSaveResultCase.SavedWithoutCommit)]
+    [InlineData(InvalidImageSaveResultCase.CanceledAfterMove)]
+    [InlineData(InvalidImageSaveResultCase.MoveFailedBeforeClose)]
+    public void SaveResultRejectsContradictoryCommitState(
+        InvalidImageSaveResultCase testCase)
     {
-        Assert.Throws<ArgumentException>(
-            () => ImageSaveResult.Create(
+        Action create = testCase switch
+        {
+            InvalidImageSaveResultCase.SavedWithoutCommit =>
+                () => ImageSaveResult.Create(
                 ImageSaveStatus.Saved,
-                ImageAssetPurpose.Poster));
-        Assert.Throws<ArgumentException>(
-            () => ImageSaveResult.Create(
+                ImageAssetPurpose.Poster),
+            InvalidImageSaveResultCase.CanceledAfterMove =>
+                () => ImageSaveResult.Create(
                 ImageSaveStatus.Canceled,
                 ImageAssetPurpose.Poster,
                 ImageTemporaryFileStage.Closed,
-                ImageTargetWriteOutcome.Moved));
-        Assert.Throws<ArgumentException>(
-            () => ImageSaveResult.Create(
+                ImageTargetWriteOutcome.Moved),
+            InvalidImageSaveResultCase.MoveFailedBeforeClose =>
+                () => ImageSaveResult.Create(
                 ImageSaveStatus.MoveFailed,
                 ImageAssetPurpose.Poster,
                 ImageTemporaryFileStage.Created,
-                ImageTargetWriteOutcome.Unknown));
+                ImageTargetWriteOutcome.Unknown),
+            _ => throw new ArgumentOutOfRangeException(nameof(testCase)),
+        };
+
+        Assert.Throws<ArgumentException>(create);
     }
 
     private static ImageManagedAsset CreateAsset(

@@ -13,22 +13,9 @@ public sealed class FilenameParserTests
     [InlineData("现场 DAY_02 PART_03.mkv", 2, 3)]
     [InlineData("现场-DAY-0002-PART-0003.mkv", 2, 3)]
     [InlineData("现场_DAY_02_PART_03.mkv", 2, 3)]
-    public void ParseRecognizesSupportedSeparatorsAndLeadingZeroes(
-        string fileName,
-        int expectedDay,
-        int expectedPart)
-    {
-        EpisodeFilenameParseResult result = parser.Parse(fileName);
-
-        Assert.Equal(expectedDay, result.DayNumber);
-        Assert.Equal(expectedPart, result.PartNumber);
-        Assert.Equal(EpisodeFilenameGroupingKind.Day, result.GroupingKind);
-    }
-
-    [Theory]
     [InlineData("演唱会 DAY3 PART2.strm", 3, 2)]
     [InlineData("演唱会 DAY04 PART005.STRM", 4, 5)]
-    public void ParseRecognizesDayAndPartForStrmExtensions(
+    public void ParseRecognizesSupportedDayPartForms(
         string fileName,
         int expectedDay,
         int expectedPart)

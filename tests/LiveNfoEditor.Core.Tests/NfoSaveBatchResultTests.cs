@@ -71,32 +71,22 @@ public sealed class NfoSaveBatchResultTests
         Assert.False(result.IsAllSuccessful);
     }
 
-    [Fact]
-    public void ConflictWithoutSuccessReportsConflict()
+    [Theory]
+    [InlineData(NfoSaveStatus.Conflict, NfoSaveBatchStatus.Conflict)]
+    [InlineData(NfoSaveStatus.Canceled, NfoSaveBatchStatus.Canceled)]
+    public void IncompleteBatchWithoutPriorSuccessReportsTheFailureStatus(
+        NfoSaveStatus fileStatus,
+        NfoSaveBatchStatus expectedBatchStatus)
     {
         NfoSaveBatchResult result = NfoSaveBatchResult.Create(
             Guid.NewGuid(),
             attemptNumber: 1,
             [
-                Failed(ShowKey, NfoSaveStatus.Conflict),
+                Failed(ShowKey, fileStatus),
                 NotAttempted(EpisodeKey(0)),
             ]);
 
-        Assert.Equal(NfoSaveBatchStatus.Conflict, result.Status);
-    }
-
-    [Fact]
-    public void CancellationWithoutSuccessReportsCanceled()
-    {
-        NfoSaveBatchResult result = NfoSaveBatchResult.Create(
-            Guid.NewGuid(),
-            attemptNumber: 1,
-            [
-                Failed(ShowKey, NfoSaveStatus.Canceled),
-                NotAttempted(EpisodeKey(0)),
-            ]);
-
-        Assert.Equal(NfoSaveBatchStatus.Canceled, result.Status);
+        Assert.Equal(expectedBatchStatus, result.Status);
     }
 
     [Fact]
@@ -142,7 +132,7 @@ public sealed class NfoSaveBatchResultTests
     }
 
     [Fact]
-    public void RetryRequestSnapshotsSelectionAndRejectsInvalidOverrides()
+    public void RetryRequestSnapshotsSelectionAndOverrides()
     {
         var selected = new List<NfoSaveItemKey> { EpisodeKey(0), EpisodeKey(1) };
         var overrides = new Dictionary<NfoSaveItemKey, NfoSaveConflictResolution>
@@ -158,14 +148,24 @@ public sealed class NfoSaveBatchResultTests
         Assert.Equal(
             NfoSaveConflictResolution.ForceOverwrite,
             request.ConflictResolutionOverrides[EpisodeKey(0)]);
-        Assert.Throws<ArgumentException>(() => new NfoSaveRetryRequest([]));
-        Assert.Throws<ArgumentException>(
-            () => new NfoSaveRetryRequest(
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void RetryRequestRejectsInvalidSelectionOrOverrides(
+        bool emptySelection)
+    {
+        Action create = emptySelection
+            ? () => _ = new NfoSaveRetryRequest([])
+            : () => _ = new NfoSaveRetryRequest(
                 [EpisodeKey(0)],
                 new Dictionary<NfoSaveItemKey, NfoSaveConflictResolution>
                 {
                     [EpisodeKey(1)] = NfoSaveConflictResolution.ForceOverwrite,
-                }));
+                });
+
+        Assert.Throws<ArgumentException>(create);
     }
 
     private static NfoSaveItemKey ShowKey { get; } = new(

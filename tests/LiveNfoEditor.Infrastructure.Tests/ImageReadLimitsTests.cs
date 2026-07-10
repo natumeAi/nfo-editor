@@ -3,85 +3,90 @@ using LiveNfoEditor.Infrastructure.Images;
 
 namespace LiveNfoEditor.Infrastructure.Tests;
 
+[Trait(TestTraits.TestType, TestTraits.Unit)]
 public sealed class ImageReadLimitsTests
 {
-    [Fact]
-    public void EncodedLengthBoundaryIsInclusive()
+    [Theory]
+    [InlineData(0L, ImageInspectionStatus.EmptyFile)]
+    [InlineData(1L, null)]
+    [InlineData(ImageReadLimits.MaximumEncodedFileBytes, null)]
+    [InlineData(
+        ImageReadLimits.MaximumEncodedFileBytes + 1L,
+        ImageInspectionStatus.EncodedFileTooLarge)]
+    public void EncodedLengthBoundaryIsInclusive(
+        long encodedLength,
+        ImageInspectionStatus? expectedStatus)
     {
         Assert.Equal(
-            ImageInspectionStatus.EmptyFile,
-            ImageReadLimits.GetEncodedLengthFailure(0));
-        Assert.Null(ImageReadLimits.GetEncodedLengthFailure(1));
-        Assert.Null(
-            ImageReadLimits.GetEncodedLengthFailure(
-                ImageReadLimits.MaximumEncodedFileBytes));
-        Assert.Equal(
-            ImageInspectionStatus.EncodedFileTooLarge,
-            ImageReadLimits.GetEncodedLengthFailure(
-                ImageReadLimits.MaximumEncodedFileBytes + 1));
+            expectedStatus,
+            ImageReadLimits.GetEncodedLengthFailure(encodedLength));
     }
 
-    [Fact]
-    public void SourceDimensionAndPixelBoundariesAreInclusive()
+    [Theory]
+    [InlineData(ImageReadLimits.MaximumSourceDimension, 1, null)]
+    [InlineData(8_000, 5_000, null)]
+    [InlineData(8_000, 5_001, ImageInspectionStatus.PixelCountExceeded)]
+    [InlineData(
+        ImageReadLimits.MaximumSourceDimension + 1,
+        1,
+        ImageInspectionStatus.SourceDimensionsExceeded)]
+    [InlineData(0, 1, ImageInspectionStatus.InvalidContent)]
+    public void SourceDimensionAndPixelBoundariesAreInclusive(
+        int pixelWidth,
+        int pixelHeight,
+        ImageInspectionStatus? expectedStatus)
     {
-        Assert.Null(
-            ImageReadLimits.GetSourceDimensionsFailure(
-                ImageReadLimits.MaximumSourceDimension,
-                pixelHeight: 1));
-        Assert.Null(
-            ImageReadLimits.GetSourceDimensionsFailure(
-                pixelWidth: 8_000,
-                pixelHeight: 5_000));
         Assert.Equal(
-            ImageInspectionStatus.PixelCountExceeded,
-            ImageReadLimits.GetSourceDimensionsFailure(
-                pixelWidth: 8_000,
-                pixelHeight: 5_001));
-        Assert.Equal(
-            ImageInspectionStatus.SourceDimensionsExceeded,
-            ImageReadLimits.GetSourceDimensionsFailure(
-                ImageReadLimits.MaximumSourceDimension + 1,
-                pixelHeight: 1));
-        Assert.Equal(
-            ImageInspectionStatus.InvalidContent,
-            ImageReadLimits.GetSourceDimensionsFailure(0, pixelHeight: 1));
+            expectedStatus,
+            ImageReadLimits.GetSourceDimensionsFailure(pixelWidth, pixelHeight));
     }
 
-    [Fact]
-    public void PreviewDimensionBoundaryIsInclusive()
+    [Theory]
+    [InlineData(1, 1, null)]
+    [InlineData(
+        ImageReadLimits.MaximumPreviewDimension,
+        ImageReadLimits.MaximumPreviewDimension,
+        null)]
+    [InlineData(0, 1, ImageInspectionStatus.InvalidPreviewDimensions)]
+    [InlineData(
+        ImageReadLimits.MaximumPreviewDimension + 1,
+        1,
+        ImageInspectionStatus.PreviewDimensionsExceeded)]
+    public void PreviewDimensionBoundaryIsInclusive(
+        int maximumWidth,
+        int maximumHeight,
+        ImageInspectionStatus? expectedStatus)
     {
-        Assert.Null(ImageReadLimits.GetPreviewDimensionsFailure(1, 1));
-        Assert.Null(
+        Assert.Equal(
+            expectedStatus,
             ImageReadLimits.GetPreviewDimensionsFailure(
-                ImageReadLimits.MaximumPreviewDimension,
-                ImageReadLimits.MaximumPreviewDimension));
-        Assert.Equal(
-            ImageInspectionStatus.InvalidPreviewDimensions,
-            ImageReadLimits.GetPreviewDimensionsFailure(0, 1));
-        Assert.Equal(
-            ImageInspectionStatus.PreviewDimensionsExceeded,
-            ImageReadLimits.GetPreviewDimensionsFailure(
-                ImageReadLimits.MaximumPreviewDimension + 1,
-                1));
+                maximumWidth,
+                maximumHeight));
     }
 
-    [Fact]
-    public void PreviewBufferLayoutChecksIntegerOverflowBeforeAllocation()
+    [Theory]
+    [InlineData(
+        ImageReadLimits.MaximumPreviewDimension,
+        ImageReadLimits.MaximumPreviewDimension,
+        true,
+        16_384,
+        67_108_864)]
+    [InlineData(int.MaxValue, 2, false, 0, 0)]
+    public void PreviewBufferLayoutChecksIntegerOverflowBeforeAllocation(
+        int pixelWidth,
+        int pixelHeight,
+        bool expectedSuccess,
+        int expectedStride,
+        int expectedBufferLength)
     {
-        Assert.True(
-            ImageReadLimits.TryGetBgra32BufferLayout(
-                ImageReadLimits.MaximumPreviewDimension,
-                ImageReadLimits.MaximumPreviewDimension,
-                out int stride,
-                out int bufferLength));
-        Assert.Equal(16_384, stride);
-        Assert.Equal(67_108_864, bufferLength);
+        bool success = ImageReadLimits.TryGetBgra32BufferLayout(
+            pixelWidth,
+            pixelHeight,
+            out int stride,
+            out int bufferLength);
 
-        Assert.False(
-            ImageReadLimits.TryGetBgra32BufferLayout(
-                int.MaxValue,
-                pixelHeight: 2,
-                out _,
-                out _));
+        Assert.Equal(expectedSuccess, success);
+        Assert.Equal(expectedStride, stride);
+        Assert.Equal(expectedBufferLength, bufferLength);
     }
 }

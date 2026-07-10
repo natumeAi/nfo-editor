@@ -3,6 +3,7 @@ using LiveNfoEditor.Infrastructure.Images;
 
 namespace LiveNfoEditor.Infrastructure.Tests;
 
+[Trait(TestTraits.TestType, TestTraits.Unit)]
 public sealed class ImageFileSaveServiceBoundaryTests
 {
     [Fact]
@@ -63,12 +64,28 @@ public sealed class ImageFileSaveServiceBoundaryTests
         Assert.Equal(0, operations.CleanupCount);
     }
 
-    [Fact]
-    public async Task TemporaryCopyFailureClosesAndCleansOwnedTemporaryFile()
+    [Theory]
+    [InlineData("copy")]
+    [InlineData("flush")]
+    [InlineData("close")]
+    public async Task TemporaryStageFailureClosesAndCleansOwnedTemporaryFile(
+        string failureOperation)
     {
-        var temporary = new StubTemporaryFile
+        StubTemporaryFile temporary = failureOperation switch
         {
-            CopyException = new IOException("Artificial copy failure."),
+            "copy" => new StubTemporaryFile
+            {
+                CopyException = new IOException("Artificial copy failure."),
+            },
+            "flush" => new StubTemporaryFile
+            {
+                FlushException = new IOException("Artificial flush failure."),
+            },
+            "close" => new StubTemporaryFile
+            {
+                DisposeExceptionCount = 1,
+            },
+            _ => throw new ArgumentOutOfRangeException(nameof(failureOperation)),
         };
         var operations = new StubWriteOperations(temporary);
 
@@ -76,61 +93,28 @@ public sealed class ImageFileSaveServiceBoundaryTests
             new StubConflictDetector(),
             operations);
 
-        Assert.Equal(
-            ImageSaveStatus.TemporaryFileCopyFailed,
-            result.Status);
-        Assert.Equal(
-            ImageTemporaryFileStage.Created,
-            result.TemporaryFileStage);
-        Assert.True(temporary.DisposeCount > 0);
+        ImageSaveStatus expectedStatus = failureOperation switch
+        {
+            "copy" => ImageSaveStatus.TemporaryFileCopyFailed,
+            "flush" => ImageSaveStatus.TemporaryFileFlushFailed,
+            "close" => ImageSaveStatus.TemporaryFileCloseFailed,
+            _ => throw new ArgumentOutOfRangeException(nameof(failureOperation)),
+        };
+        ImageTemporaryFileStage expectedStage = failureOperation switch
+        {
+            "copy" => ImageTemporaryFileStage.Created,
+            "flush" => ImageTemporaryFileStage.ContentCopied,
+            "close" => ImageTemporaryFileStage.Flushed,
+            _ => throw new ArgumentOutOfRangeException(nameof(failureOperation)),
+        };
+
+        Assert.Equal(expectedStatus, result.Status);
+        Assert.Equal(expectedStage, result.TemporaryFileStage);
+        Assert.Equal(failureOperation == "close" ? 2 : 1, temporary.DisposeCount);
         Assert.Equal(1, operations.CleanupCount);
         Assert.Equal(
             ImageTemporaryFileCleanupStatus.Succeeded,
             result.TemporaryCleanupStatus);
-    }
-
-    [Fact]
-    public async Task TemporaryFlushFailureClosesAndCleansOwnedTemporaryFile()
-    {
-        var temporary = new StubTemporaryFile
-        {
-            FlushException = new IOException("Artificial flush failure."),
-        };
-        var operations = new StubWriteOperations(temporary);
-
-        ImageSaveResult result = await SaveReplaceAsync(
-            new StubConflictDetector(),
-            operations);
-
-        Assert.Equal(
-            ImageSaveStatus.TemporaryFileFlushFailed,
-            result.Status);
-        Assert.Equal(
-            ImageTemporaryFileStage.ContentCopied,
-            result.TemporaryFileStage);
-        Assert.True(temporary.DisposeCount > 0);
-        Assert.Equal(1, operations.CleanupCount);
-    }
-
-    [Fact]
-    public async Task TemporaryCloseFailureRetriesReleaseAndCleansTemporaryFile()
-    {
-        var temporary = new StubTemporaryFile
-        {
-            DisposeExceptionCount = 1,
-        };
-        var operations = new StubWriteOperations(temporary);
-
-        ImageSaveResult result = await SaveReplaceAsync(
-            new StubConflictDetector(),
-            operations);
-
-        Assert.Equal(
-            ImageSaveStatus.TemporaryFileCloseFailed,
-            result.Status);
-        Assert.Equal(ImageTemporaryFileStage.Flushed, result.TemporaryFileStage);
-        Assert.Equal(2, temporary.DisposeCount);
-        Assert.Equal(1, operations.CleanupCount);
     }
 
     [Fact]
@@ -483,9 +467,8 @@ public sealed class ImageFileSaveServiceBoundaryTests
     [Fact]
     public async Task DerivedTargetAndTemporaryPathsRemainDirectChildrenOfRoot()
     {
-        using var directory = new TemporaryImageDirectory();
-        string childPath = Directory.CreateDirectory(
-            directory.GetPath("child")).FullName;
+        const string rootPath = @"X:\Concert";
+        string childPath = Path.Combine(rootPath, "child");
         string rootWithTraversal = Path.Combine(childPath, "..");
         var operations = new StubWriteOperations();
         ImageSaveRequest request = CreateReplaceRequest(
@@ -499,10 +482,10 @@ public sealed class ImageFileSaveServiceBoundaryTests
 
         Assert.Equal(ImageSaveStatus.Saved, result.Status);
         Assert.Equal(
-            Path.GetFullPath(directory.RootPath),
+            Path.GetFullPath(rootPath),
             Path.GetDirectoryName(operations.CreatedTemporaryPath));
         Assert.Equal(
-            Path.GetFullPath(directory.RootPath),
+            Path.GetFullPath(rootPath),
             Path.GetDirectoryName(operations.MovedTargetPath));
         Assert.Equal("poster.jpg", Path.GetFileName(operations.MovedTargetPath));
     }

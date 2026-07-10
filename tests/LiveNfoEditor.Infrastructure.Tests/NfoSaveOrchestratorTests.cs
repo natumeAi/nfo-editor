@@ -6,6 +6,7 @@ using LiveNfoEditor.Infrastructure.Nfo;
 
 namespace LiveNfoEditor.Infrastructure.Tests;
 
+[Trait(TestTraits.TestType, TestTraits.Unit)]
 public sealed class NfoSaveOrchestratorTests
 {
     private const string ConcertRootPath = @"X:\Artificial Concert";

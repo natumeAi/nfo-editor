@@ -6,6 +6,7 @@ namespace LiveNfoEditor.Infrastructure.Tests;
 public sealed class ImageAssetServiceTests
 {
     [Theory]
+    [Trait(TestTraits.TestType, TestTraits.Integration)]
     [InlineData(
         ImageActualFormat.Jpeg,
         "POSTER.JPG",
@@ -59,56 +60,63 @@ public sealed class ImageAssetServiceTests
         Assert.Equal(12, result.PixelHeight);
     }
 
-    [Fact]
-    public async Task InspectRejectsEmptyTruncatedCorruptDisguisedAndUnsupportedFiles()
+    [Theory]
+    [Trait(TestTraits.TestType, TestTraits.Integration)]
+    [InlineData("empty", "empty.jpg", ImageInspectionStatus.EmptyFile)]
+    [InlineData("truncated", "truncated.jpg", ImageInspectionStatus.InvalidContent)]
+    [InlineData("corrupt", "corrupt.png", ImageInspectionStatus.InvalidContent)]
+    [InlineData("disguised", "disguised.jpg", ImageInspectionStatus.InvalidContent)]
+    [InlineData("gif", "unsupported.gif", ImageInspectionStatus.UnsupportedFormat)]
+    [InlineData("bitmap", "unsupported.bmp", ImageInspectionStatus.UnsupportedFormat)]
+    public async Task InspectRejectsInvalidOrUnsupportedFile(
+        string scenario,
+        string fileName,
+        ImageInspectionStatus expectedStatus)
     {
         using var directory = new TemporaryDirectory();
         var service = new ImageAssetService();
-        var cases = new List<(string Path, ImageInspectionStatus Status)>();
-
-        string emptyPath = directory.GetPath("empty.jpg");
-        File.WriteAllBytes(emptyPath, []);
-        cases.Add((emptyPath, ImageInspectionStatus.EmptyFile));
-
-        string truncatedPath = directory.GetPath("truncated.jpg");
-        File.WriteAllBytes(truncatedPath, [0xFF, 0xD8, 0xFF, 0xE0, 0x00]);
-        cases.Add((truncatedPath, ImageInspectionStatus.InvalidContent));
-
-        string corruptPath = directory.GetPath("corrupt.png");
-        File.WriteAllBytes(
-            corruptPath,
-            [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 1, 2, 3]);
-        cases.Add((corruptPath, ImageInspectionStatus.InvalidContent));
-
-        string disguisedPath = directory.GetPath("disguised.jpg");
-        File.WriteAllText(disguisedPath, "not an image");
-        cases.Add((disguisedPath, ImageInspectionStatus.InvalidContent));
-
-        string gifPath = directory.GetPath("unsupported.gif");
-        ArtificialImageFiles.WriteGif(gifPath);
-        cases.Add((gifPath, ImageInspectionStatus.UnsupportedFormat));
-
-        string bitmapPath = directory.GetPath("unsupported.bmp");
-        ArtificialImageFiles.WriteBitmap(bitmapPath);
-        cases.Add((bitmapPath, ImageInspectionStatus.UnsupportedFormat));
-
-        foreach ((string sourcePath, ImageInspectionStatus expectedStatus) in cases)
+        string sourcePath = directory.GetPath(fileName);
+        switch (scenario)
         {
-            ImageInspectionResult result = await service.InspectAsync(
-                CreateRequest(
-                    directory.RootPath,
+            case "empty":
+                File.WriteAllBytes(sourcePath, []);
+                break;
+            case "truncated":
+                File.WriteAllBytes(sourcePath, [0xFF, 0xD8, 0xFF, 0xE0, 0x00]);
+                break;
+            case "corrupt":
+                File.WriteAllBytes(
                     sourcePath,
-                    ImageAssetPurpose.Poster,
-                    ImageSourceKind.ExplicitUserSelection),
-                TestContext.Current.CancellationToken);
-
-            Assert.Equal(expectedStatus, result.Status);
-            Assert.Null(result.ActualFormat);
-            Assert.Null(result.CanonicalFileName);
+                    [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 1, 2, 3]);
+                break;
+            case "disguised":
+                File.WriteAllText(sourcePath, "not an image");
+                break;
+            case "gif":
+                ArtificialImageFiles.WriteGif(sourcePath);
+                break;
+            case "bitmap":
+                ArtificialImageFiles.WriteBitmap(sourcePath);
+                break;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(scenario));
         }
+
+        ImageInspectionResult result = await service.InspectAsync(
+            CreateRequest(
+                directory.RootPath,
+                sourcePath,
+                ImageAssetPurpose.Poster,
+                ImageSourceKind.ExplicitUserSelection),
+            TestContext.Current.CancellationToken);
+
+        Assert.Equal(expectedStatus, result.Status);
+        Assert.Null(result.ActualFormat);
+        Assert.Null(result.CanonicalFileName);
     }
 
     [Theory]
+    [Trait(TestTraits.TestType, TestTraits.Integration)]
     [InlineData(400, 200, 100, 80, 100, 50)]
     [InlineData(200, 400, 80, 100, 50, 100)]
     [InlineData(40, 20, 200, 200, 40, 20)]
@@ -152,6 +160,7 @@ public sealed class ImageAssetServiceTests
     }
 
     [Theory]
+    [Trait(TestTraits.TestType, TestTraits.Unit)]
     [InlineData(0, 100, ImageInspectionStatus.InvalidPreviewDimensions)]
     [InlineData(100, 0, ImageInspectionStatus.InvalidPreviewDimensions)]
     [InlineData(4097, 100, ImageInspectionStatus.PreviewDimensionsExceeded)]
@@ -180,6 +189,7 @@ public sealed class ImageAssetServiceTests
     }
 
     [Fact]
+    [Trait(TestTraits.TestType, TestTraits.Integration)]
     public async Task InspectionAndPreviewLeaveSourceBytesLengthAndTimestampUnchanged()
     {
         using var directory = new TemporaryDirectory();
@@ -220,6 +230,7 @@ public sealed class ImageAssetServiceTests
     }
 
     [Theory]
+    [Trait(TestTraits.TestType, TestTraits.Integration)]
     [InlineData(false)]
     [InlineData(true)]
     public async Task SuccessfulReadReleasesSourceHandle(bool createPreview)
@@ -258,6 +269,7 @@ public sealed class ImageAssetServiceTests
     }
 
     [Fact]
+    [Trait(TestTraits.TestType, TestTraits.Integration)]
     public async Task DecodeFailureReleasesSourceHandle()
     {
         using var directory = new TemporaryDirectory();
@@ -283,6 +295,7 @@ public sealed class ImageAssetServiceTests
     }
 
     [Fact]
+    [Trait(TestTraits.TestType, TestTraits.Integration)]
     public async Task CancellationAfterOpenReleasesSourceHandle()
     {
         using var directory = new TemporaryDirectory();
@@ -315,58 +328,74 @@ public sealed class ImageAssetServiceTests
         Assert.False(File.Exists(movedPath));
     }
 
-    [Fact]
-    public async Task MissingLockedPermissionAndIoFailuresAreStructured()
+    [Theory]
+    [Trait(TestTraits.TestType, TestTraits.Integration)]
+    [InlineData(false, ImageInspectionStatus.FileNotFound)]
+    [InlineData(true, ImageInspectionStatus.FileLocked)]
+    public async Task MissingOrLockedFileFailureIsStructured(
+        bool createLockedFile,
+        ImageInspectionStatus expectedStatus)
     {
         using var directory = new TemporaryDirectory();
-        string missingPath = directory.GetPath("missing.png");
-        var systemService = new ImageAssetService();
-        ImageReadRequest missingRequest = CreateRequest(
+        string sourcePath = directory.GetPath(
+            createLockedFile ? "locked.png" : "missing.png");
+        if (createLockedFile)
+        {
+            ArtificialImageFiles.Write(sourcePath, ImageActualFormat.Png);
+        }
+
+        var service = new ImageAssetService();
+        ImageReadRequest request = CreateRequest(
             directory.RootPath,
-            missingPath,
+            sourcePath,
             ImageAssetPurpose.Poster,
             ImageSourceKind.ExplicitUserSelection);
 
-        ImageInspectionResult missing = await systemService.InspectAsync(
-            missingRequest,
-            TestContext.Current.CancellationToken);
-        Assert.Equal(ImageInspectionStatus.FileNotFound, missing.Status);
-
-        string lockedPath = directory.GetPath("locked.png");
-        ArtificialImageFiles.Write(lockedPath, ImageActualFormat.Png);
-        using (var lockStream = new FileStream(
-            lockedPath,
-            FileMode.Open,
-            FileAccess.ReadWrite,
-            FileShare.None))
+        ImageInspectionResult result;
+        if (createLockedFile)
         {
-            ImageInspectionResult locked = await systemService.InspectAsync(
-                CreateRequest(
-                    directory.RootPath,
-                    lockedPath,
-                    ImageAssetPurpose.Poster,
-                    ImageSourceKind.ExplicitUserSelection),
+            using var lockStream = new FileStream(
+                sourcePath,
+                FileMode.Open,
+                FileAccess.ReadWrite,
+                FileShare.None);
+            result = await service.InspectAsync(
+                request,
                 TestContext.Current.CancellationToken);
-            Assert.Equal(ImageInspectionStatus.FileLocked, locked.Status);
+        }
+        else
+        {
+            result = await service.InspectAsync(
+                request,
+                TestContext.Current.CancellationToken);
         }
 
-        ImageInspectionResult denied = await InspectWithOpenFailureAsync(
-            new UnauthorizedAccessException());
-        ImageInspectionResult ioFailure = await InspectWithOpenFailureAsync(
-            new IOException("Artificial read failure."));
+        Assert.Equal(expectedStatus, result.Status);
+        Assert.Null(result.ActualFormat);
+        Assert.Null(result.CanonicalFileName);
+    }
 
-        Assert.Equal(ImageInspectionStatus.AccessDenied, denied.Status);
-        Assert.Equal(ImageInspectionStatus.AccessFailed, ioFailure.Status);
-        Assert.All(
-            [missing, denied, ioFailure],
-            static result =>
-            {
-                Assert.Null(result.ActualFormat);
-                Assert.Null(result.CanonicalFileName);
-            });
+    [Theory]
+    [Trait(TestTraits.TestType, TestTraits.Unit)]
+    [InlineData(true, ImageInspectionStatus.AccessDenied)]
+    [InlineData(false, ImageInspectionStatus.AccessFailed)]
+    public async Task OpenFailureIsStructured(
+        bool accessDenied,
+        ImageInspectionStatus expectedStatus)
+    {
+        Exception exception = accessDenied
+            ? new UnauthorizedAccessException()
+            : new IOException("Artificial read failure.");
+
+        ImageInspectionResult result = await InspectWithOpenFailureAsync(exception);
+
+        Assert.Equal(expectedStatus, result.Status);
+        Assert.Null(result.ActualFormat);
+        Assert.Null(result.CanonicalFileName);
     }
 
     [Fact]
+    [Trait(TestTraits.TestType, TestTraits.Integration)]
     public async Task ExplicitlySelectedOutsideSourceIsAllowedReadOnly()
     {
         using var rootDirectory = new TemporaryDirectory();
@@ -388,45 +417,43 @@ public sealed class ImageAssetServiceTests
         Assert.Equal(expectedBytes, File.ReadAllBytes(sourcePath));
     }
 
-    [Fact]
-    public async Task UnselectedOutsideWrongPurposeAndTraversalPathsAreRejectedBeforeOpen()
+    [Theory]
+    [Trait(TestTraits.TestType, TestTraits.Unit)]
+    [InlineData("outside")]
+    [InlineData("wrong-purpose")]
+    [InlineData("traversal")]
+    public async Task UnauthorizedManagedPathIsRejectedBeforeOpen(string scenario)
     {
-        using var directory = new TemporaryDirectory();
-        string parentPath = Directory.GetParent(directory.RootPath)!.FullName;
-        string outsidePath = Path.Combine(parentPath, "outside-poster.png");
+        const string rootPath = @"X:\Concert";
+        string parentPath = Path.GetDirectoryName(rootPath)!;
         var fileAccess = new RecordingImageFileAccess(
             static _ => throw new InvalidOperationException("Must not open."));
         var service = new ImageAssetService(fileAccess);
+        string sourcePath = scenario switch
+        {
+            "outside" => Path.Combine(parentPath, "outside-poster.png"),
+            "wrong-purpose" => Path.Combine(rootPath, "poster.png"),
+            "traversal" => Path.Combine(rootPath, "..", "poster.png"),
+            _ => throw new ArgumentOutOfRangeException(nameof(scenario)),
+        };
+        ImageAssetPurpose purpose = scenario == "wrong-purpose"
+            ? ImageAssetPurpose.Fanart
+            : ImageAssetPurpose.Poster;
 
-        ImageInspectionResult outside = await service.InspectAsync(
+        ImageInspectionResult result = await service.InspectAsync(
             CreateRequest(
-                directory.RootPath,
-                outsidePath,
-                ImageAssetPurpose.Poster,
-                ImageSourceKind.ManagedAsset),
-            TestContext.Current.CancellationToken);
-        ImageInspectionResult wrongPurpose = await service.InspectAsync(
-            CreateRequest(
-                directory.RootPath,
-                directory.GetPath("poster.png"),
-                ImageAssetPurpose.Fanart,
-                ImageSourceKind.ManagedAsset),
-            TestContext.Current.CancellationToken);
-        ImageInspectionResult traversal = await service.InspectAsync(
-            CreateRequest(
-                directory.RootPath,
-                Path.Combine(directory.RootPath, "..", "poster.png"),
-                ImageAssetPurpose.Poster,
+                rootPath,
+                sourcePath,
+                purpose,
                 ImageSourceKind.ManagedAsset),
             TestContext.Current.CancellationToken);
 
-        Assert.Equal(ImageInspectionStatus.PathNotAllowed, outside.Status);
-        Assert.Equal(ImageInspectionStatus.PathNotAllowed, wrongPurpose.Status);
-        Assert.Equal(ImageInspectionStatus.PathNotAllowed, traversal.Status);
+        Assert.Equal(ImageInspectionStatus.PathNotAllowed, result.Status);
         Assert.Equal(0, fileAccess.OpenCount);
     }
 
     [Fact]
+    [Trait(TestTraits.TestType, TestTraits.Integration)]
     public async Task ApplicationTemporaryCopyMustBeAnOwnedDirectChild()
     {
         using var rootDirectory = new TemporaryDirectory();
@@ -471,21 +498,22 @@ public sealed class ImageAssetServiceTests
     }
 
     [Theory]
+    [Trait(TestTraits.TestType, TestTraits.Unit)]
     [InlineData("entry.mkv")]
     [InlineData("entry.MKV")]
     [InlineData("entry.strm")]
     [InlineData("entry.STRM")]
     public async Task MediaContentPathsAreRejectedWithoutAnyFileAccess(string fileName)
     {
-        using var directory = new TemporaryDirectory();
+        const string rootPath = @"X:\Concert";
         var fileAccess = new RecordingImageFileAccess(
             static _ => throw new InvalidOperationException("Must not open media."));
         var service = new ImageAssetService(fileAccess);
 
         ImageInspectionResult result = await service.InspectAsync(
             CreateRequest(
-                directory.RootPath,
-                directory.GetPath(fileName),
+                rootPath,
+                Path.Combine(rootPath, fileName),
                 ImageAssetPurpose.Poster,
                 ImageSourceKind.ExplicitUserSelection),
             TestContext.Current.CancellationToken);
@@ -494,39 +522,38 @@ public sealed class ImageAssetServiceTests
         Assert.Equal(0, fileAccess.OpenCount);
     }
 
-    [Fact]
-    public async Task InvalidPurposeAndSourceKindAreRejectedWithoutFileAccess()
+    [Theory]
+    [Trait(TestTraits.TestType, TestTraits.Unit)]
+    [InlineData(true, ImageInspectionStatus.InvalidPurpose)]
+    [InlineData(false, ImageInspectionStatus.InvalidSourceKind)]
+    public async Task InvalidPurposeOrSourceKindIsRejectedWithoutFileAccess(
+        bool invalidPurpose,
+        ImageInspectionStatus expectedStatus)
     {
-        using var directory = new TemporaryDirectory();
+        const string rootPath = @"X:\Concert";
         var fileAccess = new RecordingImageFileAccess(
             static _ => throw new InvalidOperationException("Must not open."));
         var service = new ImageAssetService(fileAccess);
-        string sourcePath = directory.GetPath("poster.png");
+        string sourcePath = Path.Combine(rootPath, "poster.png");
 
-        ImageInspectionResult invalidPurpose = await service.InspectAsync(
+        ImageInspectionResult result = await service.InspectAsync(
             CreateRequest(
-                directory.RootPath,
+                rootPath,
                 sourcePath,
-                (ImageAssetPurpose)999,
-                ImageSourceKind.ManagedAsset),
-            TestContext.Current.CancellationToken);
-        ImageInspectionResult invalidSourceKind = await service.InspectAsync(
-            CreateRequest(
-                directory.RootPath,
-                sourcePath,
-                ImageAssetPurpose.Poster,
-                (ImageSourceKind)999),
+                invalidPurpose ? (ImageAssetPurpose)999 : ImageAssetPurpose.Poster,
+                invalidPurpose ? ImageSourceKind.ManagedAsset : (ImageSourceKind)999),
             TestContext.Current.CancellationToken);
 
-        Assert.Equal(ImageInspectionStatus.InvalidPurpose, invalidPurpose.Status);
-        Assert.Equal(
-            ImageInspectionStatus.InvalidSourceKind,
-            invalidSourceKind.Status);
+        Assert.Equal(expectedStatus, result.Status);
         Assert.Equal(0, fileAccess.OpenCount);
     }
 
-    [Fact]
-    public async Task PreCanceledReadIsStructuredAndDoesNotOpenFile()
+    [Theory]
+    [Trait(TestTraits.TestType, TestTraits.Unit)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task PreCanceledReadIsStructuredAndDoesNotOpenFile(
+        bool createPreview)
     {
         var fileAccess = new RecordingImageFileAccess(
             static _ => throw new InvalidOperationException("Must not open."));
@@ -534,29 +561,27 @@ public sealed class ImageAssetServiceTests
         using var cancellationSource = new CancellationTokenSource();
         await cancellationSource.CancelAsync();
 
-        ImageInspectionResult inspection = await service.InspectAsync(
-            CreateRequest(
-                Path.GetTempPath(),
-                Path.Combine(Path.GetTempPath(), "picked.png"),
-                ImageAssetPurpose.Poster,
-                ImageSourceKind.ExplicitUserSelection),
-            cancellationSource.Token);
-        ImagePreviewResult preview = await service.CreatePreviewAsync(
-            CreateRequest(
-                Path.GetTempPath(),
-                Path.Combine(Path.GetTempPath(), "picked.png"),
-                ImageAssetPurpose.Poster,
-                ImageSourceKind.ExplicitUserSelection),
-            maximumPixelWidth: 100,
-            maximumPixelHeight: 100,
-            cancellationSource.Token);
+        ImageReadRequest request = CreateRequest(
+            Path.GetTempPath(),
+            Path.Combine(Path.GetTempPath(), "picked.png"),
+            ImageAssetPurpose.Poster,
+            ImageSourceKind.ExplicitUserSelection);
+        ImageInspectionStatus status = createPreview
+            ? (await service.CreatePreviewAsync(
+                request,
+                maximumPixelWidth: 100,
+                maximumPixelHeight: 100,
+                cancellationSource.Token)).Status
+            : (await service.InspectAsync(
+                request,
+                cancellationSource.Token)).Status;
 
-        Assert.Equal(ImageInspectionStatus.Canceled, inspection.Status);
-        Assert.Equal(ImageInspectionStatus.Canceled, preview.Status);
+        Assert.Equal(ImageInspectionStatus.Canceled, status);
         Assert.Equal(0, fileAccess.OpenCount);
     }
 
     [Fact]
+    [Trait(TestTraits.TestType, TestTraits.Unit)]
     public async Task EncodedFileLimitIsCheckedBeforeReadingOrDecoding()
     {
         var reportedStream = new ReportedLengthStream(
@@ -578,6 +603,7 @@ public sealed class ImageAssetServiceTests
     }
 
     [Fact]
+    [Trait(TestTraits.TestType, TestTraits.Integration)]
     public async Task OversizedSourceDimensionIsRejectedBeforePreviewAllocation()
     {
         using var directory = new TemporaryDirectory();

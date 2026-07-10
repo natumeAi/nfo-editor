@@ -6,6 +6,7 @@ using LiveNfoEditor.Infrastructure.Nfo;
 
 namespace LiveNfoEditor.Infrastructure.Tests;
 
+[Trait(TestTraits.TestType, TestTraits.Integration)]
 public sealed class NfoSaveOrchestratorIntegrationTests
 {
     [Fact]

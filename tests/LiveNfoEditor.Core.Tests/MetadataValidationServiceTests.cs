@@ -25,72 +25,66 @@ public sealed class MetadataValidationServiceTests
     }
 
     [Theory]
-    [InlineData("")]
-    [InlineData(" ")]
-    [InlineData("\t")]
-    public void ShowTitleMustContainNonWhitespaceCharacters(string title)
+    [InlineData(true, "", ValidationIssueCode.ShowTitleRequired)]
+    [InlineData(true, " ", ValidationIssueCode.ShowTitleRequired)]
+    [InlineData(true, "\t", ValidationIssueCode.ShowTitleRequired)]
+    [InlineData(false, "", ValidationIssueCode.EpisodeTitleRequired)]
+    [InlineData(false, " ", ValidationIssueCode.EpisodeTitleRequired)]
+    [InlineData(false, "\t", ValidationIssueCode.EpisodeTitleRequired)]
+    public void RequiredTitlesMustContainNonWhitespaceCharacters(
+        bool validateShowTitle,
+        string title,
+        ValidationIssueCode expectedCode)
     {
+        EpisodeMetadata episode = CreateEpisode(
+            "演唱会 DAY1.mkv",
+            validateShowTitle ? "第一日" : title);
         var session = new ConcertEditSession(
             @"X:\演唱会",
-            new ShowMetadata(title),
-            [CreateEpisode("演唱会 DAY1.mkv", "第一日")]);
-
-        ValidationIssue issue = Assert.Single(service.Validate(session));
-
-        Assert.Equal(ValidationIssueCode.ShowTitleRequired, issue.Code);
-        Assert.Equal(ValidationIssueSeverity.Error, issue.Severity);
-        Assert.Null(issue.TargetFileName);
-        Assert.Null(issue.TargetDayNumber);
-    }
-
-    [Theory]
-    [InlineData("")]
-    [InlineData(" ")]
-    [InlineData("\t")]
-    public void EpisodeTitleMustContainNonWhitespaceCharacters(string title)
-    {
-        EpisodeMetadata episode = CreateEpisode("演唱会 DAY1.mkv", title);
-        var session = new ConcertEditSession(
-            @"X:\演唱会",
-            new ShowMetadata("演唱会"),
+            new ShowMetadata(validateShowTitle ? title : "演唱会"),
             [episode]);
 
         ValidationIssue issue = Assert.Single(service.Validate(session));
 
-        Assert.Equal(ValidationIssueCode.EpisodeTitleRequired, issue.Code);
+        Assert.Equal(expectedCode, issue.Code);
         Assert.Equal(ValidationIssueSeverity.Error, issue.Severity);
-        Assert.Equal(episode.VideoFileName, issue.TargetFileName);
+        if (validateShowTitle)
+        {
+            Assert.Null(issue.TargetFileName);
+            Assert.Null(issue.TargetDayNumber);
+        }
+        else
+        {
+            Assert.Equal(episode.VideoFileName, issue.TargetFileName);
+        }
     }
 
     [Theory]
-    [InlineData(null)]
-    [InlineData(1000)]
-    [InlineData(2025)]
-    [InlineData(9999)]
-    public void OptionalFourDigitYearsAreValid(int? year)
+    [InlineData(null, true)]
+    [InlineData(1000, true)]
+    [InlineData(2025, true)]
+    [InlineData(9999, true)]
+    [InlineData(-1, false)]
+    [InlineData(0, false)]
+    [InlineData(999, false)]
+    [InlineData(10000, false)]
+    public void OptionalYearMustBeExactlyFourDigits(int? year, bool expectedValid)
     {
         ConcertEditSession session = CreateSessionWithYear(year);
 
         IReadOnlyList<ValidationIssue> issues = service.Validate(session);
-
-        Assert.DoesNotContain(
-            issues,
-            issue => issue.Code == ValidationIssueCode.InvalidShowYear);
-    }
-
-    [Theory]
-    [InlineData(-1)]
-    [InlineData(0)]
-    [InlineData(999)]
-    [InlineData(10000)]
-    public void YearsOutsideFourDigitsAreInvalid(int year)
-    {
-        ConcertEditSession session = CreateSessionWithYear(year);
-
-        ValidationIssue issue = Assert.Single(service.Validate(session));
-
-        Assert.Equal(ValidationIssueCode.InvalidShowYear, issue.Code);
-        Assert.Equal(ValidationIssueSeverity.Error, issue.Severity);
+        if (expectedValid)
+        {
+            Assert.DoesNotContain(
+                issues,
+                issue => issue.Code == ValidationIssueCode.InvalidShowYear);
+        }
+        else
+        {
+            ValidationIssue issue = Assert.Single(issues);
+            Assert.Equal(ValidationIssueCode.InvalidShowYear, issue.Code);
+            Assert.Equal(ValidationIssueSeverity.Error, issue.Severity);
+        }
     }
 
     [Fact]

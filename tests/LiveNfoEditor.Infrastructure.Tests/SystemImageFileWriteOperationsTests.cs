@@ -3,6 +3,7 @@ using LiveNfoEditor.Infrastructure.Images;
 
 namespace LiveNfoEditor.Infrastructure.Tests;
 
+[Trait(TestTraits.TestType, TestTraits.Integration)]
 public sealed class SystemImageFileWriteOperationsTests
 {
     [Fact]
@@ -92,8 +93,10 @@ public sealed class SystemImageFileWriteOperationsTests
         Assert.Equal(3, mediaLock.Length);
     }
 
-    [Fact]
-    public async Task CommitBoundaryRejectsNfoAndMediaTargets()
+    [Theory]
+    [InlineData("tvshow.nfo")]
+    [InlineData("entry.mkv")]
+    public async Task CommitBoundaryRejectsNfoAndMediaTargets(string targetFileName)
     {
         using var directory = new TemporaryImageDirectory();
         string temporaryPath = directory.GetPath(
@@ -106,12 +109,7 @@ public sealed class SystemImageFileWriteOperationsTests
         await Assert.ThrowsAsync<ArgumentException>(
             () => operations.MoveFileAsync(
                 temporaryPath,
-                directory.GetPath("tvshow.nfo"),
-                TestContext.Current.CancellationToken));
-        await Assert.ThrowsAsync<ArgumentException>(
-            () => operations.MoveFileAsync(
-                temporaryPath,
-                directory.GetPath("entry.mkv"),
+                directory.GetPath(targetFileName),
                 TestContext.Current.CancellationToken));
         Assert.True(File.Exists(temporaryPath));
     }

@@ -4,6 +4,7 @@ using LiveNfoEditor.Infrastructure.Nfo;
 
 namespace LiveNfoEditor.Infrastructure.Tests;
 
+[Trait(TestTraits.TestType, TestTraits.Unit)]
 public sealed class NfoCandidateValidationTests
 {
     [Theory]

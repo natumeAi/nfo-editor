@@ -68,37 +68,50 @@ public sealed class NfoDocumentChangeResultTests
         Assert.Empty(result.Warnings);
     }
 
-    [Fact]
-    public void FactoriesRejectMismatchedStatuses()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void FactoriesRejectMismatchedStatuses(bool useSuccessFactory)
     {
         var format = new NfoDocumentFormat(
             NfoTextEncoding.Utf8,
             HasByteOrderMark: false,
             NfoNewLineStyle.Lf);
 
-        Assert.Throws<ArgumentException>(
-            () => NfoDocumentChangeResult.CreateSuccess(
+        Action create = useSuccessFactory
+            ? () => NfoDocumentChangeResult.CreateSuccess(
                 NfoDocumentChangeStatus.Missing,
                 new byte[] { 1 },
-                format));
-        Assert.Throws<ArgumentException>(
-            () => NfoDocumentChangeResult.CreateFailure(
-                NfoDocumentChangeStatus.Created));
+                format)
+            : () => NfoDocumentChangeResult.CreateFailure(
+                NfoDocumentChangeStatus.Created);
+
+        Assert.Throws<ArgumentException>(create);
     }
 
-    [Fact]
-    public void FieldEditFactoriesExposeOnlySetValues()
+    [Theory]
+    [InlineData(NfoFieldEditKind.Unchanged)]
+    [InlineData(NfoFieldEditKind.Clear)]
+    [InlineData(NfoFieldEditKind.Set)]
+    public void FieldEditFactoriesExposeOnlySetValues(NfoFieldEditKind kind)
     {
-        NfoFieldEdit<string> unchanged = NfoFieldEdit.Unchanged<string>();
-        NfoFieldEdit<string> clear = NfoFieldEdit.Clear<string>();
-        NfoFieldEdit<string> set = NfoFieldEdit.Set("value");
+        NfoFieldEdit<string> edit = kind switch
+        {
+            NfoFieldEditKind.Unchanged => NfoFieldEdit.Unchanged<string>(),
+            NfoFieldEditKind.Clear => NfoFieldEdit.Clear<string>(),
+            NfoFieldEditKind.Set => NfoFieldEdit.Set("value"),
+            _ => throw new ArgumentOutOfRangeException(nameof(kind)),
+        };
 
-        Assert.Equal(NfoFieldEditKind.Unchanged, unchanged.Kind);
-        Assert.Equal(NfoFieldEditKind.Clear, clear.Kind);
-        Assert.Equal(NfoFieldEditKind.Set, set.Kind);
-        Assert.Equal("value", set.Value);
-        Assert.Throws<InvalidOperationException>(() => unchanged.Value);
-        Assert.Throws<InvalidOperationException>(() => clear.Value);
+        Assert.Equal(kind, edit.Kind);
+        if (kind == NfoFieldEditKind.Set)
+        {
+            Assert.Equal("value", edit.Value);
+        }
+        else
+        {
+            Assert.Throws<InvalidOperationException>(() => edit.Value);
+        }
     }
 
     [Fact]

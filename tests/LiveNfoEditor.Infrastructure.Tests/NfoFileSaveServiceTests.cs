@@ -4,6 +4,7 @@ using LiveNfoEditor.Infrastructure.Nfo;
 
 namespace LiveNfoEditor.Infrastructure.Tests;
 
+[Trait(TestTraits.TestType, TestTraits.Unit)]
 public sealed class NfoFileSaveServiceTests
 {
     private static readonly NfoFileSnapshot ExistingSnapshot = CreateSnapshot('A');
@@ -302,55 +303,54 @@ public sealed class NfoFileSaveServiceTests
         Assert.Equal(["create"], operations.OperationNames);
     }
 
-    [Fact]
-    public async Task TemporaryWriteFailureClosesAndCleansTemporaryFile()
+    [Theory]
+    [InlineData("write")]
+    [InlineData("flush")]
+    [InlineData("close")]
+    public async Task TemporaryStageFailureClosesAndCleansTemporaryFile(
+        string failureOperation)
     {
-        var operations = new RecordingWriteOperations
+        RecordingWriteOperations operations = failureOperation switch
         {
-            WriteException = new IOException("write failed"),
+            "write" => new RecordingWriteOperations
+            {
+                WriteException = new IOException("write failed"),
+            },
+            "flush" => new RecordingWriteOperations
+            {
+                FlushException = new IOException("flush failed"),
+            },
+            "close" => new RecordingWriteOperations
+            {
+                CloseException = new IOException("close failed"),
+            },
+            _ => throw new ArgumentOutOfRangeException(nameof(failureOperation)),
         };
 
         NfoSaveResult result = await SaveWithOperationsAsync(operations);
 
-        Assert.Equal(NfoSaveStatus.TemporaryFileWriteFailed, result.Status);
-        Assert.Equal(NfoTemporaryFileStage.Created, result.TemporaryFileStage);
+        NfoSaveStatus expectedStatus = failureOperation switch
+        {
+            "write" => NfoSaveStatus.TemporaryFileWriteFailed,
+            "flush" => NfoSaveStatus.TemporaryFileFlushFailed,
+            "close" => NfoSaveStatus.TemporaryFileCloseFailed,
+            _ => throw new ArgumentOutOfRangeException(nameof(failureOperation)),
+        };
+        NfoTemporaryFileStage expectedStage = failureOperation switch
+        {
+            "write" => NfoTemporaryFileStage.Created,
+            "flush" => NfoTemporaryFileStage.ContentWritten,
+            "close" => NfoTemporaryFileStage.Flushed,
+            _ => throw new ArgumentOutOfRangeException(nameof(failureOperation)),
+        };
+        string[] expectedOperations = failureOperation == "write"
+            ? ["create", "write", "close", "delete"]
+            : ["create", "write", "flush", "close", "delete"];
+
+        Assert.Equal(expectedStatus, result.Status);
+        Assert.Equal(expectedStage, result.TemporaryFileStage);
         Assert.Equal(NfoTemporaryFileCleanupStatus.Succeeded, result.CleanupStatus);
-        Assert.Equal(["create", "write", "close", "delete"], operations.OperationNames);
-    }
-
-    [Fact]
-    public async Task TemporaryFlushFailureClosesAndCleansTemporaryFile()
-    {
-        var operations = new RecordingWriteOperations
-        {
-            FlushException = new IOException("flush failed"),
-        };
-
-        NfoSaveResult result = await SaveWithOperationsAsync(operations);
-
-        Assert.Equal(NfoSaveStatus.TemporaryFileFlushFailed, result.Status);
-        Assert.Equal(NfoTemporaryFileStage.ContentWritten, result.TemporaryFileStage);
-        Assert.Equal(
-            ["create", "write", "flush", "close", "delete"],
-            operations.OperationNames);
-    }
-
-    [Fact]
-    public async Task TemporaryCloseFailureIsReportedAndCleanupIsAttempted()
-    {
-        var operations = new RecordingWriteOperations
-        {
-            CloseException = new IOException("close failed"),
-        };
-
-        NfoSaveResult result = await SaveWithOperationsAsync(operations);
-
-        Assert.Equal(NfoSaveStatus.TemporaryFileCloseFailed, result.Status);
-        Assert.Equal(NfoTemporaryFileStage.Flushed, result.TemporaryFileStage);
-        Assert.Equal(NfoTemporaryFileCleanupStatus.Succeeded, result.CleanupStatus);
-        Assert.Equal(
-            ["create", "write", "flush", "close", "delete"],
-            operations.OperationNames);
+        Assert.Equal(expectedOperations, operations.OperationNames);
     }
 
     [Fact]

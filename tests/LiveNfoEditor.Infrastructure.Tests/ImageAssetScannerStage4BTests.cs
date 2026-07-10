@@ -7,6 +7,7 @@ namespace LiveNfoEditor.Infrastructure.Tests;
 public sealed class ImageAssetScannerStage4BTests
 {
     [Fact]
+    [Trait(TestTraits.TestType, TestTraits.Integration)]
     public async Task EmptyDirectoryProducesAnEmptyImageSession()
     {
         using var directory = new TemporaryImageDirectory();
@@ -23,6 +24,7 @@ public sealed class ImageAssetScannerStage4BTests
     }
 
     [Theory]
+    [Trait(TestTraits.TestType, TestTraits.Integration)]
     [InlineData("poster.jpg", ImageAssetPurpose.Poster, ImageActualFormat.Jpeg)]
     [InlineData("POSTER.JPEG", ImageAssetPurpose.Poster, ImageActualFormat.Jpeg)]
     [InlineData("poster.PNG", ImageAssetPurpose.Poster, ImageActualFormat.Png)]
@@ -50,6 +52,7 @@ public sealed class ImageAssetScannerStage4BTests
     }
 
     [Fact]
+    [Trait(TestTraits.TestType, TestTraits.Integration)]
     public async Task MultipleVariantsRemainPurposeIsolated()
     {
         using var directory = new TemporaryImageDirectory();
@@ -81,6 +84,7 @@ public sealed class ImageAssetScannerStage4BTests
     }
 
     [Fact]
+    [Trait(TestTraits.TestType, TestTraits.Integration)]
     public async Task NonCanonicalImagesAreNotManagedAndOnlyProduceNotices()
     {
         using var directory = new TemporaryImageDirectory();
@@ -107,6 +111,7 @@ public sealed class ImageAssetScannerStage4BTests
     }
 
     [Fact]
+    [Trait(TestTraits.TestType, TestTraits.Integration)]
     public async Task ScannerDoesNotRecurseIntoSubdirectories()
     {
         using var directory = new TemporaryImageDirectory();
@@ -125,6 +130,7 @@ public sealed class ImageAssetScannerStage4BTests
     }
 
     [Fact]
+    [Trait(TestTraits.TestType, TestTraits.Integration)]
     public async Task SnapshotContainsSha256LengthAndUtcLastWriteTime()
     {
         using var directory = new TemporaryImageDirectory();
@@ -149,6 +155,7 @@ public sealed class ImageAssetScannerStage4BTests
     }
 
     [Fact]
+    [Trait(TestTraits.TestType, TestTraits.Integration)]
     public async Task ScannerReusesActualFormatInspectionInsteadOfTheExtension()
     {
         using var directory = new TemporaryImageDirectory();
@@ -167,6 +174,7 @@ public sealed class ImageAssetScannerStage4BTests
     }
 
     [Fact]
+    [Trait(TestTraits.TestType, TestTraits.Unit)]
     public async Task MediaAndUnsupportedFilesAreNeverCapturedOrInspected()
     {
         var readOperations = new RecordingReadOperations(
@@ -184,6 +192,7 @@ public sealed class ImageAssetScannerStage4BTests
     }
 
     [Fact]
+    [Trait(TestTraits.TestType, TestTraits.Unit)]
     public async Task PreCanceledScanDoesNotTouchTheFileSystem()
     {
         var readOperations = new RecordingReadOperations([]);

@@ -4,6 +4,7 @@ using LiveNfoEditor.Infrastructure.Nfo;
 
 namespace LiveNfoEditor.Infrastructure.Tests;
 
+[Trait(TestTraits.TestType, TestTraits.Unit)]
 public sealed class NfoFileConflictDetectorTests
 {
     private const string NfoPath = @"X:\Concert\tvshow.nfo";
@@ -106,77 +107,39 @@ public sealed class NfoFileConflictDetectorTests
         Assert.Equal(1, fileSystem.ReadCallCount);
     }
 
-    [Fact]
-    public async Task CheckAsyncDetectsLengthChangeReportedByMetadataAndContent()
+    [Theory]
+    [InlineData("length", true)]
+    [InlineData("length", false)]
+    [InlineData("timestamp", true)]
+    [InlineData("timestamp", false)]
+    public async Task CheckAsyncDetectsChangeRegardlessOfMetadataPrecheck(
+        string changeKind,
+        bool precheckReportsChange)
     {
         byte[] originalBytes = [1, 2, 3];
-        byte[] currentBytes = [1, 2, 3, 4];
-        var fileSystem = new RecordingNfoFileSystem
+        bool lengthChanged = changeKind == "length";
+        if (!lengthChanged && changeKind != "timestamp")
         {
-            Content = CreateContent(currentBytes, OriginalWriteTime),
-        };
-        var metadataProvider = new RecordingMetadataProvider
-        {
-            Metadata = new NfoFileMetadata(currentBytes.Length, OriginalWriteTime),
-        };
+            throw new ArgumentOutOfRangeException(nameof(changeKind));
+        }
 
-        NfoFileConflictResult result = await CreateDetector(
-            fileSystem,
-            metadataProvider).CheckAsync(
-                NfoPath,
-                CreateSnapshot(originalBytes, OriginalWriteTime),
-                TestContext.Current.CancellationToken);
-
-        AssertChanged(
-            result,
-            NfoFileConflictStatus.LengthChanged,
-            currentBytes,
-            OriginalWriteTime);
-        Assert.Equal(2, metadataProvider.CallCount);
-    }
-
-    [Fact]
-    public async Task CheckAsyncDetectsLengthChangeAfterMatchingMetadataPrecheck()
-    {
-        byte[] originalBytes = [1, 2, 3];
-        byte[] currentBytes = [1, 2, 3, 4];
-        var fileSystem = new RecordingNfoFileSystem
-        {
-            Content = CreateContent(currentBytes, OriginalWriteTime),
-        };
-        var metadataProvider = new RecordingMetadataProvider
-        {
-            Metadata = new NfoFileMetadata(originalBytes.Length, OriginalWriteTime),
-        };
-
-        NfoFileConflictResult result = await CreateDetector(
-            fileSystem,
-            metadataProvider).CheckAsync(
-                NfoPath,
-                CreateSnapshot(originalBytes, OriginalWriteTime),
-                TestContext.Current.CancellationToken);
-
-        AssertChanged(
-            result,
-            NfoFileConflictStatus.LengthChanged,
-            currentBytes,
-            OriginalWriteTime);
-        Assert.Equal(2, metadataProvider.CallCount);
-    }
-
-    [Fact]
-    public async Task CheckAsyncDetectsLastWriteTimeChangeReportedByMetadataAndContent()
-    {
-        byte[] originalBytes = [1, 2, 3];
-        byte[] currentBytes = [3, 2, 1];
-        DateTimeOffset currentWriteTime = OriginalWriteTime.AddMinutes(1);
+        byte[] currentBytes = lengthChanged ? [1, 2, 3, 4] : [3, 2, 1];
+        DateTimeOffset currentWriteTime = lengthChanged
+            ? OriginalWriteTime
+            : OriginalWriteTime.AddMinutes(1);
         var fileSystem = new RecordingNfoFileSystem
         {
             Content = CreateContent(currentBytes, currentWriteTime),
         };
+        int reportedLength = precheckReportsChange
+            ? currentBytes.Length
+            : originalBytes.Length;
+        DateTimeOffset reportedWriteTime = precheckReportsChange
+            ? currentWriteTime
+            : OriginalWriteTime;
         var metadataProvider = new RecordingMetadataProvider
         {
-            Metadata = new NfoFileMetadata(currentBytes.Length, currentWriteTime),
+            Metadata = new NfoFileMetadata(reportedLength, reportedWriteTime),
         };
 
         NfoFileConflictResult result = await CreateDetector(
@@ -188,37 +151,9 @@ public sealed class NfoFileConflictDetectorTests
 
         AssertChanged(
             result,
-            NfoFileConflictStatus.LastWriteTimeChanged,
-            currentBytes,
-            currentWriteTime);
-        Assert.Equal(2, metadataProvider.CallCount);
-    }
-
-    [Fact]
-    public async Task CheckAsyncDetectsLastWriteTimeChangeAfterMatchingMetadataPrecheck()
-    {
-        byte[] originalBytes = [1, 2, 3];
-        byte[] currentBytes = [3, 2, 1];
-        DateTimeOffset currentWriteTime = OriginalWriteTime.AddMinutes(1);
-        var fileSystem = new RecordingNfoFileSystem
-        {
-            Content = CreateContent(currentBytes, currentWriteTime),
-        };
-        var metadataProvider = new RecordingMetadataProvider
-        {
-            Metadata = new NfoFileMetadata(originalBytes.Length, OriginalWriteTime),
-        };
-
-        NfoFileConflictResult result = await CreateDetector(
-            fileSystem,
-            metadataProvider).CheckAsync(
-                NfoPath,
-                CreateSnapshot(originalBytes, OriginalWriteTime),
-                TestContext.Current.CancellationToken);
-
-        AssertChanged(
-            result,
-            NfoFileConflictStatus.LastWriteTimeChanged,
+            lengthChanged
+                ? NfoFileConflictStatus.LengthChanged
+                : NfoFileConflictStatus.LastWriteTimeChanged,
             currentBytes,
             currentWriteTime);
         Assert.Equal(2, metadataProvider.CallCount);
@@ -377,53 +312,40 @@ public sealed class NfoFileConflictDetectorTests
         Assert.Equal(1, fileSystem.ReadCallCount);
     }
 
-    [Fact]
-    public async Task CheckAsyncMapsMetadataAccessFailureWithoutReadingContent()
-    {
-        var fileSystem = new RecordingNfoFileSystem
-        {
-            Content = CreateContent([1, 2, 3], OriginalWriteTime),
-        };
-        var metadataProvider = new RecordingMetadataProvider
-        {
-            ReadException = new UnauthorizedAccessException("Artificial denial."),
-        };
-
-        NfoFileConflictResult result = await CreateDetector(
-            fileSystem,
-            metadataProvider).CheckAsync(
-                NfoPath,
-                NfoFileSnapshot.Missing,
-                TestContext.Current.CancellationToken);
-
-        AssertUnavailable(result, NfoFileConflictStatus.AccessFailed);
-        Assert.Equal(1, metadataProvider.CallCount);
-        Assert.Equal(0, fileSystem.ReadCallCount);
-    }
-
-    [Fact]
-    public async Task CheckAsyncMapsContentAccessFailure()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task CheckAsyncMapsMetadataOrContentAccessFailure(
+        bool failMetadata)
     {
         byte[] originalBytes = [1, 2, 3];
         var fileSystem = new RecordingNfoFileSystem
         {
-            ReadException = new IOException("Artificial read failure."),
+            Content = CreateContent(originalBytes, OriginalWriteTime),
+            ReadException = failMetadata
+                ? null
+                : new IOException("Artificial read failure."),
         };
         var metadataProvider = new RecordingMetadataProvider
         {
             Metadata = new NfoFileMetadata(originalBytes.Length, OriginalWriteTime),
+            ReadException = failMetadata
+                ? new UnauthorizedAccessException("Artificial denial.")
+                : null,
         };
 
         NfoFileConflictResult result = await CreateDetector(
             fileSystem,
             metadataProvider).CheckAsync(
                 NfoPath,
-                CreateSnapshot(originalBytes, OriginalWriteTime),
+                failMetadata
+                    ? NfoFileSnapshot.Missing
+                    : CreateSnapshot(originalBytes, OriginalWriteTime),
                 TestContext.Current.CancellationToken);
 
         AssertUnavailable(result, NfoFileConflictStatus.AccessFailed);
         Assert.Equal(1, metadataProvider.CallCount);
-        Assert.Equal(1, fileSystem.ReadCallCount);
+        Assert.Equal(failMetadata ? 0 : 1, fileSystem.ReadCallCount);
     }
 
     [Theory]

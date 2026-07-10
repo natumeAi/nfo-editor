@@ -5,6 +5,7 @@ using LiveNfoEditor.Infrastructure.Nfo;
 
 namespace LiveNfoEditor.Infrastructure.Tests;
 
+[Trait(TestTraits.TestType, TestTraits.Unit)]
 public sealed class NfoSnapshotTests
 {
     private static readonly DateTimeOffset Timestamp = new(

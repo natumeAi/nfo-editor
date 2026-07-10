@@ -60,23 +60,29 @@ public sealed class ImageContractTests
         Assert.Equal([1, 2, 3, 4, 5, 6, 7, 8], preview.Pixels.ToArray());
     }
 
-    [Fact]
-    public void PreviewDataRejectsContradictoryBufferShape()
+    [Theory]
+    [InlineData(4, 8, true)]
+    [InlineData(8, 7, false)]
+    public void PreviewDataRejectsContradictoryBufferShape(
+        int stride,
+        int bufferLength,
+        bool expectedStrideFailure)
     {
-        Assert.Throws<ArgumentOutOfRangeException>(
-            () => new ImagePreviewData(
+        Action create = () => _ = new ImagePreviewData(
                 pixelWidth: 2,
                 pixelHeight: 1,
-                stride: 4,
+                stride,
                 ImagePreviewPixelFormat.Bgra32,
-                new byte[8]));
-        Assert.Throws<ArgumentException>(
-            () => new ImagePreviewData(
-                pixelWidth: 2,
-                pixelHeight: 1,
-                stride: 8,
-                ImagePreviewPixelFormat.Bgra32,
-                new byte[7]));
+                new byte[bufferLength]);
+
+        if (expectedStrideFailure)
+        {
+            Assert.Throws<ArgumentOutOfRangeException>(create);
+        }
+        else
+        {
+            Assert.Throws<ArgumentException>(create);
+        }
     }
 
     [Fact]

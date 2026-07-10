@@ -14,6 +14,7 @@ namespace LiveNfoEditor.Infrastructure.Tests;
 public sealed class DependencyInjectionTests
 {
     [Fact]
+    [Trait(TestTraits.TestType, TestTraits.Unit)]
     public void AddLiveNfoEditorInfrastructureReturnsTheSameCollection()
     {
         var services = new ServiceCollection();
@@ -24,6 +25,7 @@ public sealed class DependencyInjectionTests
     }
 
     [Fact]
+    [Trait(TestTraits.TestType, TestTraits.Unit)]
     public void AddLiveNfoEditorInfrastructureRejectsNull()
     {
         IServiceCollection? services = null;
@@ -33,6 +35,7 @@ public sealed class DependencyInjectionTests
     }
 
     [Fact]
+    [Trait(TestTraits.TestType, TestTraits.Unit)]
     public void AddLiveNfoEditorInfrastructureRegistersCompletedServices()
     {
         var services = new ServiceCollection();
@@ -64,6 +67,7 @@ public sealed class DependencyInjectionTests
     }
 
     [Fact]
+    [Trait(TestTraits.TestType, TestTraits.Integration)]
     public void AddLiveNfoEditorInfrastructureBuildsAndResolvesStageThreeServices()
     {
         var services = new ServiceCollection();

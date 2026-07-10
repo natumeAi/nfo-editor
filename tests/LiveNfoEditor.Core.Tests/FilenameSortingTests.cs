@@ -6,47 +6,33 @@ public sealed class FilenameSortingTests
 {
     private readonly EpisodeFilenameParser parser = new();
 
-    [Fact]
-    public void GroupedFilesSortDayTwoBeforeDayTen()
+    public static TheoryData<string[], string[]> GroupedSortCases => new()
     {
-        string[] sorted = SortGrouped("演唱会 DAY10.mkv", "演唱会 DAY2.mkv");
+        {
+            ["演唱会 DAY10.mkv", "演唱会 DAY2.mkv"],
+            ["演唱会 DAY2.mkv", "演唱会 DAY10.mkv"]
+        },
+        {
+            ["演唱会 DAY2 PART10.mkv", "演唱会 DAY2 PART2.mkv", "演唱会 DAY2.mkv"],
+            ["演唱会 DAY2.mkv", "演唱会 DAY2 PART2.mkv", "演唱会 DAY2 PART10.mkv"]
+        },
+        {
+            ["演唱会 10 DAY1 PART1.mkv", "演唱会 2 DAY01 PART01.mkv"],
+            ["演唱会 2 DAY01 PART01.mkv", "演唱会 10 DAY1 PART1.mkv"]
+        },
+        {
+            ["演唱会 10 DAY1.mkv", "演唱会 2 DAY01.mkv"],
+            ["演唱会 2 DAY01.mkv", "演唱会 10 DAY1.mkv"]
+        },
+    };
 
-        Assert.Equal(["演唱会 DAY2.mkv", "演唱会 DAY10.mkv"], sorted);
-    }
-
-    [Fact]
-    public void GroupedFilesSortNoPartBeforeNumberedParts()
+    [Theory]
+    [MemberData(nameof(GroupedSortCases))]
+    public void GroupedFilesUseDayPartThenNaturalFilenameOrdering(
+        string[] fileNames,
+        string[] expected)
     {
-        string[] sorted = SortGrouped(
-            "演唱会 DAY2 PART10.mkv",
-            "演唱会 DAY2 PART2.mkv",
-            "演唱会 DAY2.mkv");
-
-        Assert.Equal(
-            ["演唱会 DAY2.mkv", "演唱会 DAY2 PART2.mkv", "演唱会 DAY2 PART10.mkv"],
-            sorted);
-    }
-
-    [Fact]
-    public void DuplicateDayAndPartUseTheFullFilenameAsANaturalTieBreaker()
-    {
-        string[] sorted = SortGrouped(
-            "演唱会 10 DAY1 PART1.mkv",
-            "演唱会 2 DAY01 PART01.mkv");
-
-        Assert.Equal(
-            ["演唱会 2 DAY01 PART01.mkv", "演唱会 10 DAY1 PART1.mkv"],
-            sorted);
-    }
-
-    [Fact]
-    public void DuplicateDayWithoutPartUsesTheFullFilenameAsANaturalTieBreaker()
-    {
-        string[] sorted = SortGrouped(
-            "演唱会 10 DAY1.mkv",
-            "演唱会 2 DAY01.mkv");
-
-        Assert.Equal(["演唱会 2 DAY01.mkv", "演唱会 10 DAY1.mkv"], sorted);
+        Assert.Equal(expected, SortGrouped(fileNames));
     }
 
     [Fact]

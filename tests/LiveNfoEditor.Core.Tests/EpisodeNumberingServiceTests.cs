@@ -9,36 +9,36 @@ public sealed class EpisodeNumberingServiceTests
     private readonly EpisodeFilenameParser parser = new();
     private readonly EpisodeNumberingService service = new();
 
-    [Fact]
-    public void AssignMissingNumbersPreservesEveryExistingPositiveNumber()
+    [Theory]
+    [InlineData(2, 7, 1, 4, false)]
+    [InlineData(1, 10, 1, 1, true)]
+    public void AssignMissingNumbersPreservesExistingPositiveNumbersRegardlessOfInputOrder(
+        int firstSeason,
+        int firstNumber,
+        int secondSeason,
+        int secondNumber,
+        bool reverseInput)
     {
-        EpisodeMetadata first = CreateEpisode("演唱会 DAY1.mkv", 2, 7);
-        EpisodeMetadata second = CreateEpisode("演唱会 DAY2.mkv", 1, 4);
-        ConcertEditSession session = CreateSession(first, second);
+        EpisodeMetadata first = CreateEpisode(
+            "演唱会 DAY1.mkv",
+            firstSeason,
+            firstNumber);
+        EpisodeMetadata second = CreateEpisode(
+            "演唱会 DAY2.mkv",
+            secondSeason,
+            secondNumber);
+        ConcertEditSession session = reverseInput
+            ? CreateSession(second, first)
+            : CreateSession(first, second);
 
         EpisodeNumberingResult result = service.AssignMissingNumbers(session);
 
-        Assert.Equal(2, first.SeasonNumber);
-        Assert.Equal(7, first.EpisodeNumber);
-        Assert.Equal(1, second.SeasonNumber);
-        Assert.Equal(4, second.EpisodeNumber);
+        Assert.Equal(firstSeason, first.SeasonNumber);
+        Assert.Equal(firstNumber, first.EpisodeNumber);
+        Assert.Equal(secondSeason, second.SeasonNumber);
+        Assert.Equal(secondNumber, second.EpisodeNumber);
         Assert.False(result.HasChanges);
         Assert.False(result.HasErrors);
-        Assert.Empty(result.ValidationIssues);
-    }
-
-    [Fact]
-    public void AssignMissingNumbersDoesNotCorrectExistingNumbersInReverseFileOrder()
-    {
-        EpisodeMetadata first = CreateEpisode("演唱会 DAY1.mkv", 1, 10);
-        EpisodeMetadata second = CreateEpisode("演唱会 DAY2.mkv", 1, 1);
-        ConcertEditSession session = CreateSession(second, first);
-
-        EpisodeNumberingResult result = service.AssignMissingNumbers(session);
-
-        Assert.Equal(10, first.EpisodeNumber);
-        Assert.Equal(1, second.EpisodeNumber);
-        Assert.False(result.HasChanges);
         Assert.Empty(result.ValidationIssues);
     }
 
@@ -165,39 +165,35 @@ public sealed class EpisodeNumberingServiceTests
                 ValidationIssueSeverity.Error));
     }
 
-    [Fact]
-    public void AssignMissingEpisodeFallsBackToThisSeasonsMaximumAndWarns()
+    [Theory]
+    [InlineData(0, 3, true)]
+    [InlineData(10, 11, false)]
+    public void MissingEpisodeFallsBackToTheSameSeasonsMaximumAndWarns(
+        int laterMaximum,
+        int expectedNumber,
+        bool includeOtherSeason)
     {
         EpisodeMetadata first = CreateEpisode("演唱会 DAY1 PART1.mkv", 1, 1);
         EpisodeMetadata missing = CreateEpisode("演唱会 DAY1 PART2.mkv", 1, null);
         EpisodeMetadata second = CreateEpisode("演唱会 DAY1 PART3.mkv", 1, 2);
-        EpisodeMetadata otherSeason = CreateEpisode("演唱会 DAY2.mkv", 2, 99);
-        ConcertEditSession session = CreateSession(otherSeason, second, missing, first);
+        var episodes = new List<EpisodeMetadata> { second, missing, first };
+        if (laterMaximum > 0)
+        {
+            episodes.Add(CreateEpisode("演唱会 DAY1 PART4.mkv", 1, laterMaximum));
+        }
+
+        if (includeOtherSeason)
+        {
+            episodes.Add(CreateEpisode("演唱会 DAY2.mkv", 2, 99));
+        }
+
+        ConcertEditSession session = CreateSession([.. episodes]);
 
         EpisodeNumberingResult result = service.AssignMissingNumbers(session);
 
-        Assert.Equal(3, missing.EpisodeNumber);
+        Assert.Equal(expectedNumber, missing.EpisodeNumber);
         ValidationIssue issue = Assert.Single(result.ValidationIssues);
         Assert.Equal(missing.VideoFileName, issue.TargetFileName);
-        AssertIssue(
-            issue,
-            ValidationIssueCode.EpisodeNumberOrderMismatch,
-            ValidationIssueSeverity.Warning);
-    }
-
-    [Fact]
-    public void FallbackUsesTheLaterMaximumFromTheSameSeason()
-    {
-        EpisodeMetadata first = CreateEpisode("演唱会 DAY1 PART1.mkv", 1, 1);
-        EpisodeMetadata missing = CreateEpisode("演唱会 DAY1 PART2.mkv", 1, null);
-        EpisodeMetadata second = CreateEpisode("演唱会 DAY1 PART3.mkv", 1, 2);
-        EpisodeMetadata tenth = CreateEpisode("演唱会 DAY1 PART4.mkv", 1, 10);
-        ConcertEditSession session = CreateSession(tenth, missing, first, second);
-
-        EpisodeNumberingResult result = service.AssignMissingNumbers(session);
-
-        Assert.Equal(11, missing.EpisodeNumber);
-        ValidationIssue issue = Assert.Single(result.ValidationIssues);
         AssertIssue(
             issue,
             ValidationIssueCode.EpisodeNumberOrderMismatch,

@@ -5,6 +5,7 @@ using LiveNfoEditor.Infrastructure.Nfo;
 
 namespace LiveNfoEditor.Infrastructure.Tests;
 
+[Trait(TestTraits.TestType, TestTraits.Unit)]
 public sealed class NfoDocumentChangeTests
 {
     [Fact]
@@ -641,32 +642,6 @@ public sealed class NfoDocumentChangeTests
     }
 
     [Fact]
-    public async Task CandidateGenerationDoesNotModifyOrAddRealFiles()
-    {
-        using var directory = new TemporaryDirectory();
-        const string xml = "<tvshow><title>Old</title><year>2024</year></tvshow>\n";
-        byte[] originalBytes = Encoding.UTF8.GetBytes(xml);
-        string filePath = directory.WriteFile("tvshow.nfo", originalBytes);
-        string[] originalEntries = Directory.GetFileSystemEntries(directory.RootPath);
-
-        NfoDocumentChangeResult result =
-            await CreateService(new SystemNfoFileSystem()).CreateShowUpdateCandidateAsync(
-                filePath,
-                CreateShowUpdate(
-                    title: NfoFieldEdit.Set("New"),
-                    year: NfoFieldEdit.Set(2025)),
-                TestContext.Current.CancellationToken);
-
-        AssertSuccess(result, NfoDocumentChangeStatus.Updated, hasChanges: true);
-        Assert.Equal(
-            originalBytes,
-            await File.ReadAllBytesAsync(
-                filePath,
-                TestContext.Current.CancellationToken));
-        Assert.Equal(originalEntries, Directory.GetFileSystemEntries(directory.RootPath));
-    }
-
-    [Fact]
     public async Task InvalidRequiredEditIsRejectedBeforeReadingSource()
     {
         var fileSystem = new RecordingNfoFileSystem
@@ -683,9 +658,13 @@ public sealed class NfoDocumentChangeTests
     }
 
     [Theory]
-    [InlineData("")]
-    [InlineData(" \t ")]
-    public async Task BlankRequiredEditIsRejectedBeforeReadingSource(string title)
+    [InlineData("", NfoDocumentKind.Show)]
+    [InlineData(" \t ", NfoDocumentKind.Show)]
+    [InlineData("", NfoDocumentKind.Episode)]
+    [InlineData(" \t ", NfoDocumentKind.Episode)]
+    public async Task BlankRequiredEditIsRejectedBeforeReadingSource(
+        string title,
+        NfoDocumentKind documentKind)
     {
         var fileSystem = new RecordingNfoFileSystem
         {
@@ -693,23 +672,28 @@ public sealed class NfoDocumentChangeTests
         };
         NfoDocumentService service = CreateService(fileSystem);
 
-        await Assert.ThrowsAsync<ArgumentException>(
-            () => service.CreateShowUpdateCandidateAsync(
+        Func<Task> action = documentKind == NfoDocumentKind.Show
+            ? () => service.CreateShowUpdateCandidateAsync(
                 @"X:\Concert\tvshow.nfo",
                 CreateShowUpdate(title: NfoFieldEdit.Set(title)),
-                TestContext.Current.CancellationToken));
-        await Assert.ThrowsAsync<ArgumentException>(
-            () => service.CreateEpisodeUpdateCandidateAsync(
+                TestContext.Current.CancellationToken)
+            : () => service.CreateEpisodeUpdateCandidateAsync(
                 @"X:\Concert\episode.nfo",
                 CreateEpisodeUpdate(title: NfoFieldEdit.Set(title)),
-                TestContext.Current.CancellationToken));
+                TestContext.Current.CancellationToken);
+
+        await Assert.ThrowsAsync<ArgumentException>(action);
         Assert.Equal(0, fileSystem.ReadCallCount);
     }
 
     [Theory]
-    [InlineData(".mkv")]
-    [InlineData(".STRM")]
-    public async Task NfoServiceRejectsMediaPathsBeforeReading(string extension)
+    [InlineData("load", ".mkv")]
+    [InlineData("load", ".STRM")]
+    [InlineData("update", ".mkv")]
+    [InlineData("update", ".STRM")]
+    public async Task NfoServiceRejectsMediaPathBeforeReading(
+        string operation,
+        string extension)
     {
         var fileSystem = new RecordingNfoFileSystem
         {
@@ -718,15 +702,19 @@ public sealed class NfoDocumentChangeTests
         NfoDocumentService service = CreateService(fileSystem);
         string mediaPath = @"X:\Concert\entry" + extension;
 
-        await Assert.ThrowsAsync<ArgumentException>(
-            () => service.LoadShowAsync(
+        Func<Task> action = operation switch
+        {
+            "load" => () => service.LoadShowAsync(
                 mediaPath,
-                TestContext.Current.CancellationToken));
-        await Assert.ThrowsAsync<ArgumentException>(
-            () => service.CreateShowUpdateCandidateAsync(
+                TestContext.Current.CancellationToken),
+            "update" => () => service.CreateShowUpdateCandidateAsync(
                 mediaPath,
                 CreateShowUpdate(title: NfoFieldEdit.Set("New")),
-                TestContext.Current.CancellationToken));
+                TestContext.Current.CancellationToken),
+            _ => throw new ArgumentOutOfRangeException(nameof(operation)),
+        };
+
+        await Assert.ThrowsAsync<ArgumentException>(action);
         Assert.Equal(0, fileSystem.ReadCallCount);
     }
 
@@ -840,32 +828,4 @@ public sealed class NfoDocumentChangeTests
         }
     }
 
-    private sealed class TemporaryDirectory : IDisposable
-    {
-        public TemporaryDirectory()
-        {
-            RootPath = Path.Combine(
-                Path.GetTempPath(),
-                "LiveNfoEditor.Tests",
-                Guid.NewGuid().ToString("N"));
-            Directory.CreateDirectory(RootPath);
-        }
-
-        public string RootPath { get; }
-
-        public string WriteFile(string fileName, byte[] content)
-        {
-            string filePath = Path.Combine(RootPath, fileName);
-            File.WriteAllBytes(filePath, content);
-            return filePath;
-        }
-
-        public void Dispose()
-        {
-            if (Directory.Exists(RootPath))
-            {
-                Directory.Delete(RootPath, recursive: true);
-            }
-        }
-    }
 }

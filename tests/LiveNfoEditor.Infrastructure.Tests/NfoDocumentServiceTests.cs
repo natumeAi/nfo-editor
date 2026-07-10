@@ -7,6 +7,7 @@ namespace LiveNfoEditor.Infrastructure.Tests;
 public sealed class NfoDocumentServiceTests
 {
     [Fact]
+    [Trait(TestTraits.TestType, TestTraits.Integration)]
     public async Task LoadShowAsyncMapsUtf8FieldsWithoutChangingSourceDocument()
     {
         using var directory = new TemporaryDirectory();
@@ -44,6 +45,7 @@ public sealed class NfoDocumentServiceTests
     }
 
     [Fact]
+    [Trait(TestTraits.TestType, TestTraits.Integration)]
     public async Task LoadEpisodeAsyncMapsAllManagedFields()
     {
         using var directory = new TemporaryDirectory();
@@ -75,6 +77,7 @@ public sealed class NfoDocumentServiceTests
     }
 
     [Fact]
+    [Trait(TestTraits.TestType, TestTraits.Integration)]
     public async Task LoadAsyncMapsMissingOptionalElementsToNull()
     {
         using var directory = new TemporaryDirectory();
@@ -107,6 +110,7 @@ public sealed class NfoDocumentServiceTests
     }
 
     [Fact]
+    [Trait(TestTraits.TestType, TestTraits.Integration)]
     public async Task LoadShowAsyncReturnsMissingForAbsentFile()
     {
         using var directory = new TemporaryDirectory();
@@ -121,6 +125,7 @@ public sealed class NfoDocumentServiceTests
     }
 
     [Theory]
+    [Trait(TestTraits.TestType, TestTraits.Unit)]
     [InlineData("")]
     [InlineData("<tvshow>")]
     public async Task LoadShowAsyncReturnsMalformedForInvalidXml(string xml)
@@ -138,8 +143,12 @@ public sealed class NfoDocumentServiceTests
         AssertFailure(result, NfoDocumentLoadStatus.MalformedXml);
     }
 
-    [Fact]
-    public async Task LoadAsyncDistinguishesUnexpectedRootElements()
+    [Theory]
+    [Trait(TestTraits.TestType, TestTraits.Unit)]
+    [InlineData(NfoDocumentKind.Show)]
+    [InlineData(NfoDocumentKind.Episode)]
+    public async Task LoadAsyncDistinguishesUnexpectedRootElements(
+        NfoDocumentKind documentKind)
     {
         var fileSystem = new RecordingNfoFileSystem
         {
@@ -147,20 +156,26 @@ public sealed class NfoDocumentServiceTests
         };
         NfoDocumentService service = CreateService(fileSystem);
 
-        NfoDocumentLoadResult<ShowNfoMetadata> showResult =
-            await service.LoadShowAsync(
-                @"X:\Concert\tvshow.nfo",
-                TestContext.Current.CancellationToken);
-        NfoDocumentLoadResult<EpisodeNfoMetadata> episodeResult =
-            await service.LoadEpisodeAsync(
-                @"X:\Concert\episode.nfo",
-                TestContext.Current.CancellationToken);
-
-        AssertFailure(showResult, NfoDocumentLoadStatus.UnexpectedRootElement);
-        AssertFailure(episodeResult, NfoDocumentLoadStatus.UnexpectedRootElement);
+        if (documentKind == NfoDocumentKind.Show)
+        {
+            AssertFailure(
+                await service.LoadShowAsync(
+                    @"X:\Concert\tvshow.nfo",
+                    TestContext.Current.CancellationToken),
+                NfoDocumentLoadStatus.UnexpectedRootElement);
+        }
+        else
+        {
+            AssertFailure(
+                await service.LoadEpisodeAsync(
+                    @"X:\Concert\episode.nfo",
+                    TestContext.Current.CancellationToken),
+                NfoDocumentLoadStatus.UnexpectedRootElement);
+        }
     }
 
     [Fact]
+    [Trait(TestTraits.TestType, TestTraits.Unit)]
     public async Task LoadShowAsyncRejectsNamespacedDocument()
     {
         var fileSystem = new RecordingNfoFileSystem
@@ -178,6 +193,7 @@ public sealed class NfoDocumentServiceTests
     }
 
     [Theory]
+    [Trait(TestTraits.TestType, TestTraits.Unit)]
     [InlineData(
         "<!DOCTYPE tvshow [<!ENTITY value \"blocked\">]>" +
         "<tvshow><title>&value;</title></tvshow>")]
@@ -201,6 +217,7 @@ public sealed class NfoDocumentServiceTests
     }
 
     [Fact]
+    [Trait(TestTraits.TestType, TestTraits.Integration)]
     public async Task LoadShowAsyncReadsFirstDuplicateAndWarnsWithoutChangingFile()
     {
         using var directory = new TemporaryDirectory();
@@ -235,6 +252,7 @@ public sealed class NfoDocumentServiceTests
     }
 
     [Fact]
+    [Trait(TestTraits.TestType, TestTraits.Unit)]
     public async Task LoadEpisodeAsyncReadsFirstDuplicateAndWarnsForEachManagedField()
     {
         string xml =
@@ -267,14 +285,30 @@ public sealed class NfoDocumentServiceTests
             warning => AssertDuplicateWarning(warning, "episode", 2));
     }
 
-    [Fact]
-    public async Task LoadAsyncWarnsForInvalidManagedValuesWithoutRejectingValidXml()
+    [Theory]
+    [Trait(TestTraits.TestType, TestTraits.Unit)]
+    [InlineData(NfoDocumentKind.Show)]
+    [InlineData(NfoDocumentKind.Episode)]
+    public async Task LoadAsyncWarnsForInvalidManagedValuesWithoutRejectingValidXml(
+        NfoDocumentKind documentKind)
     {
-        var showFileSystem = new RecordingNfoFileSystem
+        if (documentKind == NfoDocumentKind.Show)
         {
-            Bytes = Encoding.UTF8.GetBytes(
-                "<tvshow><title>Concert</title><year>２０２５</year></tvshow>"),
-        };
+            var fileSystem = new RecordingNfoFileSystem
+            {
+                Bytes = Encoding.UTF8.GetBytes(
+                    "<tvshow><title>Concert</title><year>２０２５</year></tvshow>"),
+            };
+            NfoDocumentLoadResult<ShowNfoMetadata> result =
+                await CreateService(fileSystem).LoadShowAsync(
+                @"X:\Concert\tvshow.nfo",
+                TestContext.Current.CancellationToken);
+
+            Assert.Null(AssertValid(result).Year);
+            AssertInvalidValueWarning(Assert.Single(result.Warnings), "year");
+            return;
+        }
+
         var episodeFileSystem = new RecordingNfoFileSystem
         {
             Bytes = Encoding.UTF8.GetBytes(
@@ -282,18 +316,11 @@ public sealed class NfoDocumentServiceTests
                 "<aired>2025-02-29</aired><season>0</season><episode>-1</episode>" +
                 "</episodedetails>"),
         };
-
-        NfoDocumentLoadResult<ShowNfoMetadata> showResult =
-            await CreateService(showFileSystem).LoadShowAsync(
-                @"X:\Concert\tvshow.nfo",
-                TestContext.Current.CancellationToken);
         NfoDocumentLoadResult<EpisodeNfoMetadata> episodeResult =
             await CreateService(episodeFileSystem).LoadEpisodeAsync(
                 @"X:\Concert\episode.nfo",
                 TestContext.Current.CancellationToken);
 
-        Assert.Null(AssertValid(showResult).Year);
-        AssertInvalidValueWarning(Assert.Single(showResult.Warnings), "year");
         EpisodeNfoMetadata episode = AssertValid(episodeResult);
         Assert.Null(episode.AiredDate);
         Assert.Null(episode.SeasonNumber);
@@ -306,6 +333,7 @@ public sealed class NfoDocumentServiceTests
     }
 
     [Theory]
+    [Trait(TestTraits.TestType, TestTraits.Unit)]
     [InlineData(NfoTextEncoding.Utf8, true)]
     [InlineData(NfoTextEncoding.Utf16LittleEndian, true)]
     [InlineData(NfoTextEncoding.Utf16BigEndian, true)]
@@ -338,6 +366,7 @@ public sealed class NfoDocumentServiceTests
     }
 
     [Fact]
+    [Trait(TestTraits.TestType, TestTraits.Unit)]
     public async Task LoadShowAsyncRejectsUtf32()
     {
         const string xml =
@@ -355,6 +384,7 @@ public sealed class NfoDocumentServiceTests
     }
 
     [Fact]
+    [Trait(TestTraits.TestType, TestTraits.Unit)]
     public async Task LoadShowAsyncRejectsUnsupportedDeclaredLegacyEncoding()
     {
         const string xml =
@@ -374,6 +404,7 @@ public sealed class NfoDocumentServiceTests
     }
 
     [Fact]
+    [Trait(TestTraits.TestType, TestTraits.Unit)]
     public async Task LoadShowAsyncRejectsEncodingDeclarationThatConflictsWithBom()
     {
         const string xml =
@@ -394,6 +425,7 @@ public sealed class NfoDocumentServiceTests
     }
 
     [Theory]
+    [Trait(TestTraits.TestType, TestTraits.Unit)]
     [InlineData("", NfoNewLineStyle.None)]
     [InlineData("\r\n", NfoNewLineStyle.CrLf)]
     [InlineData("\n", NfoNewLineStyle.Lf)]
@@ -424,6 +456,7 @@ public sealed class NfoDocumentServiceTests
     }
 
     [Fact]
+    [Trait(TestTraits.TestType, TestTraits.Unit)]
     public async Task LoadShowAsyncRecordsMixedNewLines()
     {
         const string xml =
@@ -445,6 +478,7 @@ public sealed class NfoDocumentServiceTests
     }
 
     [Fact]
+    [Trait(TestTraits.TestType, TestTraits.Unit)]
     public async Task LoadShowAsyncMapsAccessFailureWithoutExceptionDetails()
     {
         var fileSystem = new RecordingNfoFileSystem
@@ -463,6 +497,7 @@ public sealed class NfoDocumentServiceTests
     }
 
     [Fact]
+    [Trait(TestTraits.TestType, TestTraits.Unit)]
     public async Task LoadShowAsyncReturnsCanceledBeforeReadingFile()
     {
         var fileSystem = new RecordingNfoFileSystem

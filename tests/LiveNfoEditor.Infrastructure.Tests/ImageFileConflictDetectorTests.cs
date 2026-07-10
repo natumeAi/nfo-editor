@@ -6,6 +6,7 @@ namespace LiveNfoEditor.Infrastructure.Tests;
 public sealed class ImageFileConflictDetectorTests
 {
     [Fact]
+    [Trait(TestTraits.TestType, TestTraits.Integration)]
     public async Task UnchangedManagedAssetsRemainUnchanged()
     {
         using var directory = new TemporaryImageDirectory();
@@ -25,6 +26,7 @@ public sealed class ImageFileConflictDetectorTests
     }
 
     [Fact]
+    [Trait(TestTraits.TestType, TestTraits.Integration)]
     public async Task ExternalCreationIsDetected()
     {
         using var directory = new TemporaryImageDirectory();
@@ -43,6 +45,7 @@ public sealed class ImageFileConflictDetectorTests
     }
 
     [Fact]
+    [Trait(TestTraits.TestType, TestTraits.Integration)]
     public async Task ExternalDeletionIsDetected()
     {
         using var directory = new TemporaryImageDirectory();
@@ -61,6 +64,7 @@ public sealed class ImageFileConflictDetectorTests
     }
 
     [Fact]
+    [Trait(TestTraits.TestType, TestTraits.Integration)]
     public async Task LengthChangeIsDetected()
     {
         using var directory = new TemporaryImageDirectory();
@@ -82,6 +86,7 @@ public sealed class ImageFileConflictDetectorTests
     }
 
     [Fact]
+    [Trait(TestTraits.TestType, TestTraits.Integration)]
     public async Task TimestampChangeIsDetected()
     {
         using var directory = new TemporaryImageDirectory();
@@ -104,6 +109,7 @@ public sealed class ImageFileConflictDetectorTests
     }
 
     [Fact]
+    [Trait(TestTraits.TestType, TestTraits.Integration)]
     public async Task SameLengthAndTimestampContentReplacementIsDetectedBySha256()
     {
         using var directory = new TemporaryImageDirectory();
@@ -127,6 +133,7 @@ public sealed class ImageFileConflictDetectorTests
     }
 
     [Fact]
+    [Trait(TestTraits.TestType, TestTraits.Integration)]
     public async Task PosterAndFanartConflictChecksAreIsolated()
     {
         using var directory = new TemporaryImageDirectory();
@@ -149,6 +156,7 @@ public sealed class ImageFileConflictDetectorTests
     }
 
     [Fact]
+    [Trait(TestTraits.TestType, TestTraits.Unit)]
     public async Task MediaNamesNeverReachSnapshotCapture()
     {
         var operations = new RecordingReadOperations(
@@ -165,29 +173,25 @@ public sealed class ImageFileConflictDetectorTests
         Assert.Equal(0, operations.CaptureCount);
     }
 
-    [Fact]
-    public async Task CancellationAndAccessFailureAreStructured()
+    [Theory]
+    [Trait(TestTraits.TestType, TestTraits.Unit)]
+    [InlineData(true, ImageFileConflictStatus.Canceled)]
+    [InlineData(false, ImageFileConflictStatus.AccessFailed)]
+    public async Task CancellationOrAccessFailureIsStructured(
+        bool cancel,
+        ImageFileConflictStatus expectedStatus)
     {
-        var canceled = new ImageFileConflictDetector(
-            new RecordingReadOperations([], cancel: true));
-        var failed = new ImageFileConflictDetector(
-            new RecordingReadOperations([], fail: true));
+        var detector = new ImageFileConflictDetector(
+            new RecordingReadOperations([], cancel: cancel, fail: !cancel));
 
-        ImageFileConflictResult canceledResult = await canceled.CheckAsync(
-            Path.GetTempPath(),
-            ImageAssetPurpose.Poster,
-            [],
-            TestContext.Current.CancellationToken);
-        ImageFileConflictResult failedResult = await failed.CheckAsync(
+        ImageFileConflictResult result = await detector.CheckAsync(
             Path.GetTempPath(),
             ImageAssetPurpose.Poster,
             [],
             TestContext.Current.CancellationToken);
 
-        Assert.Equal(ImageFileConflictStatus.Canceled, canceledResult.Status);
-        Assert.Equal(ImageFileConflictStatus.AccessFailed, failedResult.Status);
-        Assert.Null(canceledResult.AffectedFileName);
-        Assert.Null(failedResult.AffectedFileName);
+        Assert.Equal(expectedStatus, result.Status);
+        Assert.Null(result.AffectedFileName);
     }
 
     private static ImageFileConflictDetector CreateDetector()

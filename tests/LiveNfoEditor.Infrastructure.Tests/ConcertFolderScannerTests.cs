@@ -8,6 +8,7 @@ namespace LiveNfoEditor.Infrastructure.Tests;
 public sealed class ConcertFolderScannerTests
 {
     [Fact]
+    [Trait(TestTraits.TestType, TestTraits.Integration)]
     public async Task ScanAsyncRecognizesSupportedExtensionsAtTheCurrentLevelOnly()
     {
         using var directory = new TemporaryDirectory();
@@ -52,6 +53,7 @@ public sealed class ConcertFolderScannerTests
     }
 
     [Fact]
+    [Trait(TestTraits.TestType, TestTraits.Integration)]
     public async Task ScanAsyncUsesExistingParsingAndUnifiedSortingAcrossFormats()
     {
         using var directory = new TemporaryDirectory();
@@ -98,6 +100,7 @@ public sealed class ConcertFolderScannerTests
     }
 
     [Fact]
+    [Trait(TestTraits.TestType, TestTraits.Integration)]
     public async Task ScanAsyncKeepsNonConformingNamesAndUsesExistingWarning()
     {
         using var directory = new TemporaryDirectory();
@@ -116,6 +119,7 @@ public sealed class ConcertFolderScannerTests
     }
 
     [Fact]
+    [Trait(TestTraits.TestType, TestTraits.Integration)]
     public async Task ScanAsyncUsesExistingBlockingMediaBasenameConflict()
     {
         using var directory = new TemporaryDirectory();
@@ -142,6 +146,7 @@ public sealed class ConcertFolderScannerTests
     }
 
     [Theory]
+    [Trait(TestTraits.TestType, TestTraits.Integration)]
     [InlineData(".mkv")]
     [InlineData(".STRM")]
     public async Task ScanAsyncDerivesSameBasenameNfoPathInsideRoot(string extension)
@@ -167,6 +172,7 @@ public sealed class ConcertFolderScannerTests
     }
 
     [Fact]
+    [Trait(TestTraits.TestType, TestTraits.Integration)]
     public async Task ScanAsyncReturnsSuccessfulEmptyResultForEmptyDirectory()
     {
         using var directory = new TemporaryDirectory();
@@ -182,6 +188,7 @@ public sealed class ConcertFolderScannerTests
     }
 
     [Fact]
+    [Trait(TestTraits.TestType, TestTraits.Integration)]
     public async Task ScanAsyncReturnsSuccessfulEmptyResultWhenNoMediaIsSupported()
     {
         using var directory = new TemporaryDirectory();
@@ -199,6 +206,7 @@ public sealed class ConcertFolderScannerTests
     }
 
     [Fact]
+    [Trait(TestTraits.TestType, TestTraits.Integration)]
     public async Task ScanAsyncReturnsStableSingleEpisodeResult()
     {
         using var directory = new TemporaryDirectory();
@@ -214,6 +222,7 @@ public sealed class ConcertFolderScannerTests
     }
 
     [Fact]
+    [Trait(TestTraits.TestType, TestTraits.Integration)]
     public async Task ScanAsyncReturnsDirectoryNotFoundForMissingDirectory()
     {
         using var directory = new TemporaryDirectory();
@@ -227,6 +236,7 @@ public sealed class ConcertFolderScannerTests
     }
 
     [Fact]
+    [Trait(TestTraits.TestType, TestTraits.Integration)]
     public async Task ScanAsyncReturnsNotDirectoryForFilePath()
     {
         using var directory = new TemporaryDirectory();
@@ -240,6 +250,7 @@ public sealed class ConcertFolderScannerTests
     }
 
     [Fact]
+    [Trait(TestTraits.TestType, TestTraits.Unit)]
     public async Task ScanAsyncMapsUnauthorizedProbeWithoutExposingExceptionDetails()
     {
         var fileSystem = new RecordingConcertFolderFileSystem
@@ -258,6 +269,7 @@ public sealed class ConcertFolderScannerTests
     }
 
     [Fact]
+    [Trait(TestTraits.TestType, TestTraits.Unit)]
     public async Task ScanAsyncMapsEnumerationIoFailureToAccessFailure()
     {
         var fileSystem = new RecordingConcertFolderFileSystem
@@ -276,6 +288,7 @@ public sealed class ConcertFolderScannerTests
     }
 
     [Fact]
+    [Trait(TestTraits.TestType, TestTraits.Unit)]
     public async Task ScanAsyncReturnsCanceledBeforeTouchingFileSystem()
     {
         var fileSystem = new RecordingConcertFolderFileSystem();
@@ -292,6 +305,7 @@ public sealed class ConcertFolderScannerTests
     }
 
     [Fact]
+    [Trait(TestTraits.TestType, TestTraits.Unit)]
     public async Task ScanAsyncOffloadsSynchronousEnumerationFromTheCallingThread()
     {
         using var fileSystem = new BlockingConcertFolderFileSystem();
@@ -314,6 +328,7 @@ public sealed class ConcertFolderScannerTests
     }
 
     [Fact]
+    [Trait(TestTraits.TestType, TestTraits.Unit)]
     public async Task ScanAsyncUsesOnlyObservablePathProbeAndFilenameEnumerationBoundary()
     {
         var fileSystem = new RecordingConcertFolderFileSystem
@@ -337,6 +352,7 @@ public sealed class ConcertFolderScannerTests
     }
 
     [Fact]
+    [Trait(TestTraits.TestType, TestTraits.Integration)]
     public async Task ScanAsyncSucceedsWhileMediaBodiesAreExclusivelyLocked()
     {
         using var directory = new TemporaryDirectory();
@@ -364,6 +380,7 @@ public sealed class ConcertFolderScannerTests
     }
 
     [Fact]
+    [Trait(TestTraits.TestType, TestTraits.Unit)]
     public async Task ScanAsyncRejectsAFileEntryThatWouldEscapeTheRoot()
     {
         var fileSystem = new RecordingConcertFolderFileSystem

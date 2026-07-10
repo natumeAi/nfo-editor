@@ -1,0 +1,14 @@
+namespace LiveNfoEditor.Core.Portability;
+
+public enum AppLogFailureCode
+{
+    None,
+    AccessDenied,
+    DirectoryUnavailable,
+    FileUnavailable,
+    FileLocked,
+    InvalidPath,
+    IoFailure,
+    LaunchFailed,
+    UnexpectedFailure,
+}

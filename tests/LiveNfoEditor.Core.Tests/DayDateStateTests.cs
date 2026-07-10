@@ -43,11 +43,16 @@ public sealed class DayDateStateTests
         Assert.False(state.HasChanges);
     }
 
-    [Fact]
-    public void DifferentDatesRemainMixedWithoutSelectingOrOverwritingAValue()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void DifferentOrMissingDatesRemainMixedWithoutOverwritingEpisodes(
+        bool secondDateIsMissing)
     {
         var firstDate = new DateOnly(2025, 5, 1);
-        var secondDate = new DateOnly(2025, 5, 2);
+        DateOnly? secondDate = secondDateIsMissing
+            ? null
+            : new DateOnly(2025, 5, 2);
         EpisodeMetadata first = CreateEpisode("演唱会 DAY1 PART1.mkv", firstDate);
         EpisodeMetadata second = CreateEpisode("演唱会 DAY1 PART2.mkv", secondDate);
 
@@ -61,23 +66,6 @@ public sealed class DayDateStateTests
         Assert.False(state.HasChanges);
         Assert.Equal(firstDate, first.AiredDate);
         Assert.Equal(secondDate, second.AiredDate);
-    }
-
-    [Fact]
-    public void ADateAndAnEmptyDateAreAlsoMixed()
-    {
-        var date = new DateOnly(2025, 5, 1);
-        EpisodeMetadata dated = CreateEpisode("演唱会 DAY1 PART1.mkv", date);
-        EpisodeMetadata empty = CreateEpisode("演唱会 DAY1 PART2.mkv", null);
-
-        DayDateState state = Assert.Single(CreateSession(dated, empty).DayGroups).DateState;
-
-        Assert.Equal(DayDateValueKind.Mixed, state.LoadedValueKind);
-        Assert.Equal(DayDateValueKind.Mixed, state.CurrentValueKind);
-        Assert.Null(state.CurrentValue);
-        Assert.False(state.HasChanges);
-        Assert.Equal(date, dated.AiredDate);
-        Assert.Null(empty.AiredDate);
     }
 
     [Fact]

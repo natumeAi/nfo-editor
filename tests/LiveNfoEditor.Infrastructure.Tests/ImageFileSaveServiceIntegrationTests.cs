@@ -3,6 +3,7 @@ using LiveNfoEditor.Infrastructure.Images;
 
 namespace LiveNfoEditor.Infrastructure.Tests;
 
+[Trait(TestTraits.TestType, TestTraits.Integration)]
 public sealed class ImageFileSaveServiceIntegrationTests
 {
     [Fact]
