@@ -2,6 +2,10 @@ namespace LiveNfoEditor.Core.Nfo;
 
 public interface INfoDocumentService
 {
+    NfoCandidateValidationStatus ValidateCandidate(
+        NfoDocumentKind documentKind,
+        ReadOnlyMemory<byte> candidateContent);
+
     NfoDocumentChangeResult CreateShowCandidate(ShowNfoMetadata metadata);
 
     NfoDocumentChangeResult CreateEpisodeCandidate(EpisodeNfoMetadata metadata);

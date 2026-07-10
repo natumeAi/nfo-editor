@@ -1,5 +1,6 @@
 using LiveNfoEditor.Core.Nfo;
 using LiveNfoEditor.Core.Parsing;
+using LiveNfoEditor.Core.Saving;
 using LiveNfoEditor.Core.Scanning;
 using LiveNfoEditor.Infrastructure;
 using LiveNfoEditor.Infrastructure.FileSystem;
@@ -40,8 +41,46 @@ public sealed class DependencyInjectionTests
         AssertService<IConcertFolderFileSystem, SystemConcertFolderFileSystem>(services);
         AssertService<IConcertFolderScanner, ConcertFolderScanner>(services);
         AssertService<INfoFileSystem, SystemNfoFileSystem>(services);
+        AssertService<INfoFileMetadataProvider, SystemNfoFileMetadataProvider>(services);
+        AssertService<INfoFileWriteOperations, SystemNfoFileWriteOperations>(services);
         AssertService<INfoDocumentService, NfoDocumentService>(services);
-        Assert.Equal(5, services.Count);
+        AssertService<INfoSaveRequestValidator, NfoSaveRequestValidator>(services);
+        AssertService<INfoFileConflictDetector, NfoFileConflictDetector>(services);
+        AssertService<INfoFileSaveService, NfoFileSaveService>(services);
+        AssertService<INfoRebuildService, NfoRebuildService>(services);
+        AssertService<INfoSaveProblemMapper, NfoSaveProblemMapper>(services);
+        AssertService<INfoSavePlanService, NfoSavePlanService>(services);
+        AssertService<INfoSaveOrchestrator, NfoSaveOrchestrator>(services);
+        Assert.Equal(14, services.Count);
+    }
+
+    [Fact]
+    public void AddLiveNfoEditorInfrastructureBuildsAndResolvesStageThreeServices()
+    {
+        var services = new ServiceCollection();
+        services.AddLiveNfoEditorInfrastructure();
+
+        using ServiceProvider provider = services.BuildServiceProvider(
+            new ServiceProviderOptions
+            {
+                ValidateOnBuild = true,
+                ValidateScopes = true,
+            });
+
+        Assert.IsType<NfoDocumentService>(provider.GetRequiredService<INfoDocumentService>());
+        Assert.IsType<NfoFileConflictDetector>(
+            provider.GetRequiredService<INfoFileConflictDetector>());
+        Assert.IsType<NfoFileSaveService>(
+            provider.GetRequiredService<INfoFileSaveService>());
+        Assert.IsType<NfoRebuildService>(provider.GetRequiredService<INfoRebuildService>());
+        Assert.IsType<NfoSaveRequestValidator>(
+            provider.GetRequiredService<INfoSaveRequestValidator>());
+        Assert.IsType<NfoSaveProblemMapper>(
+            provider.GetRequiredService<INfoSaveProblemMapper>());
+        Assert.IsType<NfoSavePlanService>(
+            provider.GetRequiredService<INfoSavePlanService>());
+        Assert.IsType<NfoSaveOrchestrator>(
+            provider.GetRequiredService<INfoSaveOrchestrator>());
     }
 
     private static void AssertService<TService, TImplementation>(

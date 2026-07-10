@@ -1,5 +1,6 @@
 using LiveNfoEditor.Core.Nfo;
 using LiveNfoEditor.Core.Parsing;
+using LiveNfoEditor.Core.Saving;
 using LiveNfoEditor.Core.Scanning;
 using LiveNfoEditor.Infrastructure.FileSystem;
 using LiveNfoEditor.Infrastructure.Nfo;
@@ -17,7 +18,16 @@ public static class DependencyInjection
         services.AddSingleton<IConcertFolderFileSystem, SystemConcertFolderFileSystem>();
         services.AddSingleton<IConcertFolderScanner, ConcertFolderScanner>();
         services.AddSingleton<INfoFileSystem, SystemNfoFileSystem>();
+        services.AddSingleton<INfoFileMetadataProvider, SystemNfoFileMetadataProvider>();
+        services.AddSingleton<INfoFileWriteOperations, SystemNfoFileWriteOperations>();
         services.AddSingleton<INfoDocumentService, NfoDocumentService>();
+        services.AddSingleton<INfoSaveRequestValidator, NfoSaveRequestValidator>();
+        services.AddSingleton<INfoFileConflictDetector, NfoFileConflictDetector>();
+        services.AddSingleton<INfoFileSaveService, NfoFileSaveService>();
+        services.AddSingleton<INfoRebuildService, NfoRebuildService>();
+        services.AddSingleton<INfoSaveProblemMapper, NfoSaveProblemMapper>();
+        services.AddSingleton<INfoSavePlanService, NfoSavePlanService>();
+        services.AddSingleton<INfoSaveOrchestrator, NfoSaveOrchestrator>();
 
         return services;
     }

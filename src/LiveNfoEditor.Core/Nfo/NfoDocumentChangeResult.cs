@@ -10,11 +10,13 @@ public sealed class NfoDocumentChangeResult
         NfoDocumentChangeStatus status,
         byte[] candidateContent,
         NfoDocumentFormat? candidateFormat,
+        NfoFileSnapshot? sourceSnapshot,
         IReadOnlyList<NfoLoadWarning> warnings)
     {
         Status = status;
         this.candidateContent = candidateContent;
         CandidateFormat = candidateFormat;
+        SourceSnapshot = sourceSnapshot;
         Warnings = warnings;
     }
 
@@ -33,13 +35,16 @@ public sealed class NfoDocumentChangeResult
 
     public NfoDocumentFormat? CandidateFormat { get; }
 
+    public NfoFileSnapshot? SourceSnapshot { get; }
+
     public IReadOnlyList<NfoLoadWarning> Warnings { get; }
 
     public static NfoDocumentChangeResult CreateSuccess(
         NfoDocumentChangeStatus status,
         ReadOnlyMemory<byte> candidateContent,
         NfoDocumentFormat candidateFormat,
-        IEnumerable<NfoLoadWarning>? warnings = null)
+        IEnumerable<NfoLoadWarning>? warnings = null,
+        NfoFileSnapshot? sourceSnapshot = null)
     {
         if (status is not NfoDocumentChangeStatus.Created
             and not NfoDocumentChangeStatus.Updated
@@ -64,6 +69,7 @@ public sealed class NfoDocumentChangeResult
             status,
             candidateContent.ToArray(),
             candidateFormat,
+            sourceSnapshot,
             Array.AsReadOnly(warningSnapshot));
     }
 
@@ -83,6 +89,7 @@ public sealed class NfoDocumentChangeResult
             status,
             [],
             candidateFormat: null,
+            sourceSnapshot: null,
             ReadOnlyCollection<NfoLoadWarning>.Empty);
     }
 }

@@ -22,12 +22,17 @@ public sealed class NfoDocumentChangeResultTests
             "title",
             OccurrenceCount: 2);
         var warnings = new List<NfoLoadWarning> { warning };
+        NfoFileSnapshot snapshot = NfoFileSnapshot.CreateExisting(
+            length: 3,
+            DateTimeOffset.UnixEpoch,
+            new string('A', 64));
 
         NfoDocumentChangeResult result = NfoDocumentChangeResult.CreateSuccess(
             status,
             content,
             format,
-            warnings);
+            warnings,
+            snapshot);
         content[0] = 9;
         warnings.Clear();
 
@@ -36,6 +41,7 @@ public sealed class NfoDocumentChangeResultTests
         Assert.Equal(status, result.Status);
         Assert.Equal([1, 2, 3], result.CandidateContent.ToArray());
         Assert.Same(format, result.CandidateFormat);
+        Assert.Same(snapshot, result.SourceSnapshot);
         Assert.Equal(warning, Assert.Single(result.Warnings));
     }
 
@@ -58,6 +64,7 @@ public sealed class NfoDocumentChangeResultTests
         Assert.Equal(status, result.Status);
         Assert.True(result.CandidateContent.IsEmpty);
         Assert.Null(result.CandidateFormat);
+        Assert.Null(result.SourceSnapshot);
         Assert.Empty(result.Warnings);
     }
 

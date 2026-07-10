@@ -1,0 +1,30 @@
+namespace LiveNfoEditor.Core.Saving;
+
+public enum NfoSaveProblemCode
+{
+    DomainValidationFailed,
+    DuplicateTarget,
+    CandidateSourceUnavailable,
+    CandidateMissing,
+    MalformedXml,
+    UnexpectedRootElement,
+    NamespaceNotSupported,
+    UnsupportedEncoding,
+    InvalidMetadata,
+    InvalidPath,
+    AccessFailed,
+    Canceled,
+    ExternalTargetCreated,
+    ExternalTargetDeleted,
+    ExternalLengthChanged,
+    ExternalLastWriteTimeChanged,
+    ExternalContentChanged,
+    TemporaryFileCreateFailed,
+    TemporaryFileWriteFailed,
+    TemporaryFileFlushFailed,
+    TemporaryFileCloseFailed,
+    ReplaceFailed,
+    MoveFailed,
+    TemporaryFileCleanupFailed,
+    NotAttempted,
+}

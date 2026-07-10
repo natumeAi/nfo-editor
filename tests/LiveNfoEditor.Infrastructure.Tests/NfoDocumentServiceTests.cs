@@ -556,7 +556,7 @@ public sealed class NfoDocumentServiceTests
 
         public int ReadCallCount { get; private set; }
 
-        public Task<byte[]?> ReadAllBytesAsync(
+        public Task<NfoFileContent?> ReadFileAsync(
             string filePath,
             CancellationToken cancellationToken)
         {
@@ -567,7 +567,10 @@ public sealed class NfoDocumentServiceTests
             }
 
             cancellationToken.ThrowIfCancellationRequested();
-            return Task.FromResult(Bytes);
+            NfoFileContent? result = Bytes is null
+                ? null
+                : new NfoFileContent(Bytes, DateTimeOffset.UnixEpoch);
+            return Task.FromResult(result);
         }
     }
 

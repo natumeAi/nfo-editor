@@ -2,7 +2,7 @@ namespace LiveNfoEditor.Core.Nfo;
 
 public interface INfoFileSystem
 {
-    Task<byte[]?> ReadAllBytesAsync(
+    Task<NfoFileContent?> ReadFileAsync(
         string filePath,
         CancellationToken cancellationToken);
 }

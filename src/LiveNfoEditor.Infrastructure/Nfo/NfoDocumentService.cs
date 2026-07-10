@@ -32,6 +32,32 @@ public sealed class NfoDocumentService : INfoDocumentService
         this.fileSystem = fileSystem;
     }
 
+    public NfoCandidateValidationStatus ValidateCandidate(
+        NfoDocumentKind documentKind,
+        ReadOnlyMemory<byte> candidateContent)
+    {
+        if (!Enum.IsDefined(documentKind))
+        {
+            throw new ArgumentOutOfRangeException(nameof(documentKind));
+        }
+
+        if (candidateContent.IsEmpty)
+        {
+            return NfoCandidateValidationStatus.Empty;
+        }
+
+        byte[] bytes = candidateContent.ToArray();
+        NfoFileSnapshot snapshot = NfoSnapshotFactory.Create(
+            bytes,
+            DateTimeOffset.UnixEpoch);
+        return documentKind switch
+        {
+            NfoDocumentKind.Show => ValidateShowCandidate(bytes, snapshot),
+            NfoDocumentKind.Episode => ValidateEpisodeCandidate(bytes, snapshot),
+            _ => throw new ArgumentOutOfRangeException(nameof(documentKind)),
+        };
+    }
+
     public NfoDocumentChangeResult CreateShowCandidate(ShowNfoMetadata metadata)
     {
         ArgumentNullException.ThrowIfNull(metadata);
@@ -249,18 +275,23 @@ public sealed class NfoDocumentService : INfoDocumentService
 
         try
         {
-            byte[]? bytes = await fileSystem.ReadAllBytesAsync(
+            NfoFileContent? fileContent = await fileSystem.ReadFileAsync(
                 nfoFilePath,
                 cancellationToken).ConfigureAwait(false);
-            if (bytes is null)
+            if (fileContent is null)
             {
                 return ParsedNfoDocument<TMetadata>.CreateFailure(
-                    NfoDocumentLoadStatus.Missing);
+                    NfoDocumentLoadStatus.Missing,
+                    NfoFileSnapshot.Missing);
             }
+
+            byte[] bytes = fileContent.Content.ToArray();
+            NfoFileSnapshot snapshot = NfoSnapshotFactory.Create(fileContent);
 
             return await Task.Run(
                 () => ParseDocument(
                     bytes,
+                    snapshot,
                     expectedRootElementName,
                     mapMetadata,
                     cancellationToken),
@@ -295,6 +326,7 @@ public sealed class NfoDocumentService : INfoDocumentService
 
     private static ParsedNfoDocument<TMetadata> ParseDocument<TMetadata>(
         byte[] bytes,
+        NfoFileSnapshot snapshot,
         string expectedRootElementName,
         Func<XElement, List<NfoLoadWarning>, TMetadata> mapMetadata,
         CancellationToken cancellationToken)
@@ -307,7 +339,8 @@ public sealed class NfoDocumentService : INfoDocumentService
             out NfoDocumentFormat? format))
         {
             return ParsedNfoDocument<TMetadata>.CreateFailure(
-                NfoDocumentLoadStatus.UnsupportedEncoding);
+                NfoDocumentLoadStatus.UnsupportedEncoding,
+                snapshot);
         }
 
         XDocument document;
@@ -322,7 +355,8 @@ public sealed class NfoDocumentService : INfoDocumentService
         catch (XmlException)
         {
             return ParsedNfoDocument<TMetadata>.CreateFailure(
-                NfoDocumentLoadStatus.MalformedXml);
+                NfoDocumentLoadStatus.MalformedXml,
+                snapshot);
         }
 
         cancellationToken.ThrowIfCancellationRequested();
@@ -330,13 +364,15 @@ public sealed class NfoDocumentService : INfoDocumentService
         if (root is null)
         {
             return ParsedNfoDocument<TMetadata>.CreateFailure(
-                NfoDocumentLoadStatus.MalformedXml);
+                NfoDocumentLoadStatus.MalformedXml,
+                snapshot);
         }
 
         if (root.Name.Namespace != XNamespace.None)
         {
             return ParsedNfoDocument<TMetadata>.CreateFailure(
-                NfoDocumentLoadStatus.NamespaceNotSupported);
+                NfoDocumentLoadStatus.NamespaceNotSupported,
+                snapshot);
         }
 
         if (!string.Equals(
@@ -345,18 +381,102 @@ public sealed class NfoDocumentService : INfoDocumentService
             StringComparison.Ordinal))
         {
             return ParsedNfoDocument<TMetadata>.CreateFailure(
-                NfoDocumentLoadStatus.UnexpectedRootElement);
+                NfoDocumentLoadStatus.UnexpectedRootElement,
+                snapshot);
         }
 
         List<NfoLoadWarning> warnings = [];
         TMetadata metadata = mapMetadata(root, warnings);
         return ParsedNfoDocument<TMetadata>.CreateValid(
             bytes,
+            snapshot,
             document,
             metadata,
             format!,
             ExtractNewLines(sourceText),
             warnings);
+    }
+
+    private static NfoCandidateValidationStatus ValidateShowCandidate(
+        byte[] bytes,
+        NfoFileSnapshot snapshot)
+    {
+        ParsedNfoDocument<ShowNfoMetadata> parsed = ParseDocument(
+            bytes,
+            snapshot,
+            ShowRootElementName,
+            MapShowMetadata,
+            CancellationToken.None);
+        NfoCandidateValidationStatus structuralStatus =
+            GetCandidateValidationStatus(parsed.Status);
+        if (structuralStatus != NfoCandidateValidationStatus.Valid)
+        {
+            return structuralStatus;
+        }
+
+        ShowNfoMetadata metadata = parsed.Metadata!;
+        if (string.IsNullOrWhiteSpace(metadata.Title)
+            || metadata.Year is < 1000 or > 9999
+            || HasInvalidManagedValue(parsed.Warnings))
+        {
+            return NfoCandidateValidationStatus.InvalidMetadata;
+        }
+
+        return NfoCandidateValidationStatus.Valid;
+    }
+
+    private static NfoCandidateValidationStatus ValidateEpisodeCandidate(
+        byte[] bytes,
+        NfoFileSnapshot snapshot)
+    {
+        ParsedNfoDocument<EpisodeNfoMetadata> parsed = ParseDocument(
+            bytes,
+            snapshot,
+            EpisodeRootElementName,
+            MapEpisodeMetadata,
+            CancellationToken.None);
+        NfoCandidateValidationStatus structuralStatus =
+            GetCandidateValidationStatus(parsed.Status);
+        if (structuralStatus != NfoCandidateValidationStatus.Valid)
+        {
+            return structuralStatus;
+        }
+
+        EpisodeNfoMetadata metadata = parsed.Metadata!;
+        if (string.IsNullOrWhiteSpace(metadata.Title)
+            || metadata.SeasonNumber is null or <= 0
+            || metadata.EpisodeNumber is null or <= 0
+            || HasInvalidManagedValue(parsed.Warnings))
+        {
+            return NfoCandidateValidationStatus.InvalidMetadata;
+        }
+
+        return NfoCandidateValidationStatus.Valid;
+    }
+
+    private static NfoCandidateValidationStatus GetCandidateValidationStatus(
+        NfoDocumentLoadStatus status)
+    {
+        return status switch
+        {
+            NfoDocumentLoadStatus.Valid => NfoCandidateValidationStatus.Valid,
+            NfoDocumentLoadStatus.MalformedXml =>
+                NfoCandidateValidationStatus.MalformedXml,
+            NfoDocumentLoadStatus.UnexpectedRootElement =>
+                NfoCandidateValidationStatus.UnexpectedRootElement,
+            NfoDocumentLoadStatus.NamespaceNotSupported =>
+                NfoCandidateValidationStatus.NamespaceNotSupported,
+            NfoDocumentLoadStatus.UnsupportedEncoding =>
+                NfoCandidateValidationStatus.UnsupportedEncoding,
+            _ => NfoCandidateValidationStatus.InvalidMetadata,
+        };
+    }
+
+    private static bool HasInvalidManagedValue(
+        IEnumerable<NfoLoadWarning> warnings)
+    {
+        return warnings.Any(
+            static warning => warning.Code == NfoLoadWarningCode.InvalidManagedValue);
     }
 
     private static XmlReaderSettings CreateReaderSettings()
@@ -381,8 +501,11 @@ public sealed class NfoDocumentService : INfoDocumentService
             ? NfoDocumentLoadResult.CreateValid(
                 parsed.Metadata!,
                 parsed.Format!,
+                parsed.Snapshot!,
                 parsed.Warnings)
-            : NfoDocumentLoadResult.CreateFailure<TMetadata>(parsed.Status);
+            : NfoDocumentLoadResult.CreateFailure<TMetadata>(
+                parsed.Status,
+                parsed.Snapshot);
     }
 
     private static NfoDocumentChangeResult CreateNewDocumentCandidate(XElement root)
@@ -400,7 +523,8 @@ public sealed class NfoDocumentService : INfoDocumentService
         return NfoDocumentChangeResult.CreateSuccess(
             NfoDocumentChangeStatus.Created,
             candidateContent,
-            InspectCandidateFormat(candidateContent));
+            InspectCandidateFormat(candidateContent),
+            sourceSnapshot: NfoFileSnapshot.Missing);
     }
 
     private static NfoDocumentChangeResult CreateUpdateCandidate<TMetadata>(
@@ -414,7 +538,8 @@ public sealed class NfoDocumentService : INfoDocumentService
                 NfoDocumentChangeStatus.Unchanged,
                 parsed.SourceBytes!,
                 parsed.Format!,
-                parsed.Warnings);
+                parsed.Warnings,
+                parsed.Snapshot);
         }
 
         byte[] candidateContent = SerializeDocument(
@@ -427,7 +552,8 @@ public sealed class NfoDocumentService : INfoDocumentService
             NfoDocumentChangeStatus.Updated,
             candidateContent,
             InspectCandidateFormat(candidateContent),
-            parsed.Warnings);
+            parsed.Warnings,
+            parsed.Snapshot);
     }
 
     private static NfoDocumentChangeResult CreateChangeFailure(
@@ -993,6 +1119,7 @@ public sealed class NfoDocumentService : INfoDocumentService
         private ParsedNfoDocument(
             NfoDocumentLoadStatus status,
             byte[]? sourceBytes,
+            NfoFileSnapshot? snapshot,
             XDocument? document,
             TMetadata? metadata,
             NfoDocumentFormat? format,
@@ -1001,6 +1128,7 @@ public sealed class NfoDocumentService : INfoDocumentService
         {
             Status = status;
             SourceBytes = sourceBytes;
+            Snapshot = snapshot;
             Document = document;
             Metadata = metadata;
             Format = format;
@@ -1014,6 +1142,8 @@ public sealed class NfoDocumentService : INfoDocumentService
 
         public byte[]? SourceBytes { get; }
 
+        public NfoFileSnapshot? Snapshot { get; }
+
         public XDocument? Document { get; }
 
         public TMetadata? Metadata { get; }
@@ -1026,6 +1156,7 @@ public sealed class NfoDocumentService : INfoDocumentService
 
         public static ParsedNfoDocument<TMetadata> CreateValid(
             byte[] sourceBytes,
+            NfoFileSnapshot snapshot,
             XDocument document,
             TMetadata metadata,
             NfoDocumentFormat format,
@@ -1035,6 +1166,7 @@ public sealed class NfoDocumentService : INfoDocumentService
             return new ParsedNfoDocument<TMetadata>(
                 NfoDocumentLoadStatus.Valid,
                 sourceBytes,
+                snapshot,
                 document,
                 metadata,
                 format,
@@ -1043,11 +1175,13 @@ public sealed class NfoDocumentService : INfoDocumentService
         }
 
         public static ParsedNfoDocument<TMetadata> CreateFailure(
-            NfoDocumentLoadStatus status)
+            NfoDocumentLoadStatus status,
+            NfoFileSnapshot? snapshot = null)
         {
             return new ParsedNfoDocument<TMetadata>(
                 status,
                 sourceBytes: null,
+                snapshot,
                 document: null,
                 metadata: null,
                 format: null,
