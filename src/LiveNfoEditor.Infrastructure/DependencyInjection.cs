@@ -1,8 +1,10 @@
+using LiveNfoEditor.Core.Images;
 using LiveNfoEditor.Core.Nfo;
 using LiveNfoEditor.Core.Parsing;
 using LiveNfoEditor.Core.Saving;
 using LiveNfoEditor.Core.Scanning;
 using LiveNfoEditor.Infrastructure.FileSystem;
+using LiveNfoEditor.Infrastructure.Images;
 using LiveNfoEditor.Infrastructure.Nfo;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -17,6 +19,7 @@ public static class DependencyInjection
         services.AddSingleton<IFilenameParser, EpisodeFilenameParser>();
         services.AddSingleton<IConcertFolderFileSystem, SystemConcertFolderFileSystem>();
         services.AddSingleton<IConcertFolderScanner, ConcertFolderScanner>();
+        services.AddSingleton<IImageAssetService, ImageAssetService>();
         services.AddSingleton<INfoFileSystem, SystemNfoFileSystem>();
         services.AddSingleton<INfoFileMetadataProvider, SystemNfoFileMetadataProvider>();
         services.AddSingleton<INfoFileWriteOperations, SystemNfoFileWriteOperations>();

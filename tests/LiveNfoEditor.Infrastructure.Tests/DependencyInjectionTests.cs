@@ -1,9 +1,11 @@
+using LiveNfoEditor.Core.Images;
 using LiveNfoEditor.Core.Nfo;
 using LiveNfoEditor.Core.Parsing;
 using LiveNfoEditor.Core.Saving;
 using LiveNfoEditor.Core.Scanning;
 using LiveNfoEditor.Infrastructure;
 using LiveNfoEditor.Infrastructure.FileSystem;
+using LiveNfoEditor.Infrastructure.Images;
 using LiveNfoEditor.Infrastructure.Nfo;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -40,6 +42,7 @@ public sealed class DependencyInjectionTests
         AssertService<IFilenameParser, EpisodeFilenameParser>(services);
         AssertService<IConcertFolderFileSystem, SystemConcertFolderFileSystem>(services);
         AssertService<IConcertFolderScanner, ConcertFolderScanner>(services);
+        AssertService<IImageAssetService, ImageAssetService>(services);
         AssertService<INfoFileSystem, SystemNfoFileSystem>(services);
         AssertService<INfoFileMetadataProvider, SystemNfoFileMetadataProvider>(services);
         AssertService<INfoFileWriteOperations, SystemNfoFileWriteOperations>(services);
@@ -51,7 +54,7 @@ public sealed class DependencyInjectionTests
         AssertService<INfoSaveProblemMapper, NfoSaveProblemMapper>(services);
         AssertService<INfoSavePlanService, NfoSavePlanService>(services);
         AssertService<INfoSaveOrchestrator, NfoSaveOrchestrator>(services);
-        Assert.Equal(14, services.Count);
+        Assert.Equal(15, services.Count);
     }
 
     [Fact]
@@ -68,6 +71,8 @@ public sealed class DependencyInjectionTests
             });
 
         Assert.IsType<NfoDocumentService>(provider.GetRequiredService<INfoDocumentService>());
+        Assert.IsType<ImageAssetService>(
+            provider.GetRequiredService<IImageAssetService>());
         Assert.IsType<NfoFileConflictDetector>(
             provider.GetRequiredService<INfoFileConflictDetector>());
         Assert.IsType<NfoFileSaveService>(
