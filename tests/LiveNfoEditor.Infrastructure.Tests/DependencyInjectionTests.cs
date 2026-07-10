@@ -1,7 +1,9 @@
+using LiveNfoEditor.Core.Nfo;
 using LiveNfoEditor.Core.Parsing;
 using LiveNfoEditor.Core.Scanning;
 using LiveNfoEditor.Infrastructure;
 using LiveNfoEditor.Infrastructure.FileSystem;
+using LiveNfoEditor.Infrastructure.Nfo;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace LiveNfoEditor.Infrastructure.Tests;
@@ -28,7 +30,7 @@ public sealed class DependencyInjectionTests
     }
 
     [Fact]
-    public void AddLiveNfoEditorInfrastructureRegistersOnlyCompletedScanServices()
+    public void AddLiveNfoEditorInfrastructureRegistersCompletedServices()
     {
         var services = new ServiceCollection();
 
@@ -37,7 +39,9 @@ public sealed class DependencyInjectionTests
         AssertService<IFilenameParser, EpisodeFilenameParser>(services);
         AssertService<IConcertFolderFileSystem, SystemConcertFolderFileSystem>(services);
         AssertService<IConcertFolderScanner, ConcertFolderScanner>(services);
-        Assert.Equal(3, services.Count);
+        AssertService<INfoFileSystem, SystemNfoFileSystem>(services);
+        AssertService<INfoDocumentService, NfoDocumentService>(services);
+        Assert.Equal(5, services.Count);
     }
 
     private static void AssertService<TService, TImplementation>(
