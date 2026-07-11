@@ -8,5 +8,7 @@ public enum AppLogEventId
     PortableStorageUnavailable,
     LogRotationFailed,
     LogDirectoryOpenFailed,
+    SettingsLoadRecovered,
+    SettingsPersistenceFailed,
     OperationFailed,
 }

@@ -46,6 +46,8 @@ public sealed class AppLogContractTests
     [InlineData(AppLogEventId.PortableStorageUnavailable, AppLogLevel.Warning)]
     [InlineData(AppLogEventId.LogRotationFailed, AppLogLevel.Error)]
     [InlineData(AppLogEventId.LogDirectoryOpenFailed, AppLogLevel.Warning)]
+    [InlineData(AppLogEventId.SettingsLoadRecovered, AppLogLevel.Warning)]
+    [InlineData(AppLogEventId.SettingsPersistenceFailed, AppLogLevel.Warning)]
     [InlineData(AppLogEventId.OperationFailed, AppLogLevel.Error)]
     public void CreateAcceptsOnlyTheDefinedSchema(
         AppLogEventId eventId,
@@ -431,9 +433,12 @@ public sealed class AppLogContractTests
         [
             typeof(IAppLogService),
             typeof(IAppLogDirectoryService),
+            typeof(ISettingsService),
+            typeof(IRecentConcertDirectoryService),
         ];
         MethodInfo[] methods = serviceTypes
             .SelectMany(static type => type.GetMethods())
+            .Where(static method => !method.IsSpecialName)
             .ToArray();
 
         Assert.All(
@@ -488,6 +493,13 @@ public sealed class AppLogContractTests
             [
                 FailureField(),
                 PathField(),
+            ],
+            AppLogEventId.SettingsLoadRecovered or
+            AppLogEventId.SettingsPersistenceFailed =>
+            [
+                OperationField(),
+                FailureField(),
+                StorageField(),
             ],
             AppLogEventId.OperationFailed =>
             [

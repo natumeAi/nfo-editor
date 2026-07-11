@@ -1,12 +1,14 @@
 using LiveNfoEditor.Core.Images;
 using LiveNfoEditor.Core.Nfo;
 using LiveNfoEditor.Core.Parsing;
+using LiveNfoEditor.Core.Portability;
 using LiveNfoEditor.Core.Saving;
 using LiveNfoEditor.Core.Scanning;
 using LiveNfoEditor.Infrastructure;
 using LiveNfoEditor.Infrastructure.FileSystem;
 using LiveNfoEditor.Infrastructure.Images;
 using LiveNfoEditor.Infrastructure.Nfo;
+using LiveNfoEditor.Infrastructure.Portability;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace LiveNfoEditor.Infrastructure.Tests;
@@ -63,12 +65,21 @@ public sealed class DependencyInjectionTests
         AssertService<INfoSaveProblemMapper, NfoSaveProblemMapper>(services);
         AssertService<INfoSavePlanService, NfoSavePlanService>(services);
         AssertService<INfoSaveOrchestrator, NfoSaveOrchestrator>(services);
-        Assert.Equal(21, services.Count);
+        AssertService<IApplicationPathProvider, ApplicationPathProvider>(services);
+        AssertService<ILogPathRedactor, LogPathRedactor>(services);
+        AssertService<IAppLogService, RollingAppLogService>(services);
+        AssertService<IAppLogDirectoryService, AppLogDirectoryService>(services);
+        AssertService<ISettingsService, PortableSettingsService>(services);
+        AssertService<
+            IRecentConcertDirectoryService,
+            RecentConcertDirectoryService>(services);
+        AssertService<IWindowPlacementNormalizer, WindowPlacementNormalizer>(services);
+        Assert.Equal(28, services.Count);
     }
 
     [Fact]
     [Trait(TestTraits.TestType, TestTraits.Integration)]
-    public void AddLiveNfoEditorInfrastructureBuildsAndResolvesStageThreeServices()
+    public void AddLiveNfoEditorInfrastructureBuildsAndResolvesCompletedServices()
     {
         var services = new ServiceCollection();
         services.AddLiveNfoEditorInfrastructure();
@@ -104,6 +115,20 @@ public sealed class DependencyInjectionTests
             provider.GetRequiredService<INfoSavePlanService>());
         Assert.IsType<NfoSaveOrchestrator>(
             provider.GetRequiredService<INfoSaveOrchestrator>());
+        Assert.IsType<ApplicationPathProvider>(
+            provider.GetRequiredService<IApplicationPathProvider>());
+        Assert.IsType<LogPathRedactor>(
+            provider.GetRequiredService<ILogPathRedactor>());
+        Assert.IsType<RollingAppLogService>(
+            provider.GetRequiredService<IAppLogService>());
+        Assert.IsType<AppLogDirectoryService>(
+            provider.GetRequiredService<IAppLogDirectoryService>());
+        Assert.IsType<PortableSettingsService>(
+            provider.GetRequiredService<ISettingsService>());
+        Assert.IsType<RecentConcertDirectoryService>(
+            provider.GetRequiredService<IRecentConcertDirectoryService>());
+        Assert.IsType<WindowPlacementNormalizer>(
+            provider.GetRequiredService<IWindowPlacementNormalizer>());
     }
 
     private static void AssertService<TService, TImplementation>(

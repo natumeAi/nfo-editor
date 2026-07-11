@@ -1,11 +1,13 @@
 using LiveNfoEditor.Core.Images;
 using LiveNfoEditor.Core.Nfo;
 using LiveNfoEditor.Core.Parsing;
+using LiveNfoEditor.Core.Portability;
 using LiveNfoEditor.Core.Saving;
 using LiveNfoEditor.Core.Scanning;
 using LiveNfoEditor.Infrastructure.FileSystem;
 using LiveNfoEditor.Infrastructure.Images;
 using LiveNfoEditor.Infrastructure.Nfo;
+using LiveNfoEditor.Infrastructure.Portability;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace LiveNfoEditor.Infrastructure;
@@ -37,6 +39,15 @@ public static class DependencyInjection
         services.AddSingleton<INfoSaveProblemMapper, NfoSaveProblemMapper>();
         services.AddSingleton<INfoSavePlanService, NfoSavePlanService>();
         services.AddSingleton<INfoSaveOrchestrator, NfoSaveOrchestrator>();
+        services.AddSingleton<IApplicationPathProvider, ApplicationPathProvider>();
+        services.AddSingleton<ILogPathRedactor, LogPathRedactor>();
+        services.AddSingleton<IAppLogService, RollingAppLogService>();
+        services.AddSingleton<IAppLogDirectoryService, AppLogDirectoryService>();
+        services.AddSingleton<ISettingsService, PortableSettingsService>();
+        services.AddSingleton<
+            IRecentConcertDirectoryService,
+            RecentConcertDirectoryService>();
+        services.AddSingleton<IWindowPlacementNormalizer, WindowPlacementNormalizer>();
 
         return services;
     }

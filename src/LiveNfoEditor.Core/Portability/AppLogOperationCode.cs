@@ -14,4 +14,6 @@ public enum AppLogOperationCode
     CleanupFiles,
     OpenLogDirectory,
     LaunchExplorer,
+    LoadSettings,
+    SaveSettings,
 }

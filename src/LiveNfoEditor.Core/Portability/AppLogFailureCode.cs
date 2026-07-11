@@ -10,5 +10,7 @@ public enum AppLogFailureCode
     InvalidPath,
     IoFailure,
     LaunchFailed,
+    InvalidData,
+    UnsupportedVersion,
     UnexpectedFailure,
 }

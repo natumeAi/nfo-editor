@@ -101,7 +101,9 @@ public sealed class AppLogEntry
             AppLogEventId.ApplicationStarted or
             AppLogEventId.ApplicationStopped => AppLogLevel.Information,
             AppLogEventId.PortableStorageUnavailable or
-            AppLogEventId.LogDirectoryOpenFailed => AppLogLevel.Warning,
+            AppLogEventId.LogDirectoryOpenFailed or
+            AppLogEventId.SettingsLoadRecovered or
+            AppLogEventId.SettingsPersistenceFailed => AppLogLevel.Warning,
             AppLogEventId.LogRotationFailed or
             AppLogEventId.OperationFailed => AppLogLevel.Error,
             _ => throw new ArgumentOutOfRangeException(nameof(eventId)),
@@ -126,6 +128,11 @@ public sealed class AppLogEntry
             AppLogEventId.LogDirectoryOpenFailed => fieldName is
                 AppLogFieldName.Failure or
                 AppLogFieldName.Path,
+            AppLogEventId.SettingsLoadRecovered or
+            AppLogEventId.SettingsPersistenceFailed => fieldName is
+                AppLogFieldName.Operation or
+                AppLogFieldName.Failure or
+                AppLogFieldName.Storage,
             AppLogEventId.OperationFailed => fieldName is
                 AppLogFieldName.Operation or
                 AppLogFieldName.Failure or
@@ -150,6 +157,11 @@ public sealed class AppLogEntry
                 AppLogFieldName.Storage,
             AppLogEventId.LogDirectoryOpenFailed =>
                 fieldName == AppLogFieldName.Failure,
+            AppLogEventId.SettingsLoadRecovered or
+            AppLogEventId.SettingsPersistenceFailed => fieldName is
+                AppLogFieldName.Operation or
+                AppLogFieldName.Failure or
+                AppLogFieldName.Storage,
             AppLogEventId.OperationFailed => fieldName is
                 AppLogFieldName.Operation or
                 AppLogFieldName.Failure,
