@@ -4,4 +4,5 @@ public sealed record EpisodeNfoMetadata(
     string? Title,
     DateOnly? AiredDate,
     int? SeasonNumber,
-    int? EpisodeNumber);
+    int? EpisodeNumber,
+    string? Plot = null);

@@ -411,6 +411,8 @@ public sealed class WorkspaceEpisode
 
     public DateOnly? AiredDate => Metadata.AiredDate;
 
+    public string? Plot => Metadata.Plot;
+
     public int? DayNumber => Metadata.FilenameInfo.DayNumber;
 
     public int? PartNumber => Metadata.FilenameInfo.PartNumber;
@@ -464,14 +466,16 @@ public sealed class WorkspaceEpisode
         return string.Equals(baseline.Title, Metadata.Title, StringComparison.Ordinal)
             && baseline.SeasonNumber == Metadata.SeasonNumber
             && baseline.EpisodeNumber == Metadata.EpisodeNumber
-            && baseline.AiredDate == Metadata.AiredDate;
+            && baseline.AiredDate == Metadata.AiredDate
+            && string.Equals(baseline.Plot, Metadata.Plot, StringComparison.Ordinal);
     }
 
     private sealed record EpisodeEditableSnapshot(
         string Title,
         int? SeasonNumber,
         int? EpisodeNumber,
-        DateOnly? AiredDate)
+        DateOnly? AiredDate,
+        string? Plot)
     {
         public static EpisodeEditableSnapshot From(EpisodeMetadata metadata)
         {
@@ -479,7 +483,8 @@ public sealed class WorkspaceEpisode
                 metadata.Title,
                 metadata.SeasonNumber,
                 metadata.EpisodeNumber,
-                metadata.AiredDate);
+                metadata.AiredDate,
+                metadata.Plot);
         }
 
         public bool Matches(EpisodeMetadata metadata)
@@ -487,7 +492,8 @@ public sealed class WorkspaceEpisode
             return string.Equals(Title, metadata.Title, StringComparison.Ordinal)
                 && SeasonNumber == metadata.SeasonNumber
                 && EpisodeNumber == metadata.EpisodeNumber
-                && AiredDate == metadata.AiredDate;
+                && AiredDate == metadata.AiredDate
+                && string.Equals(Plot, metadata.Plot, StringComparison.Ordinal);
         }
     }
 }

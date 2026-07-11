@@ -44,6 +44,9 @@ public sealed class MainWindowViewModel : ObservableObject
     private string showTitle = string.Empty;
     private string showYear = string.Empty;
     private string showPlot = string.Empty;
+    private EpisodeItemViewModel? selectedEpisode;
+    private EpisodeItemViewModel? ungroupedSelectedEpisode;
+    private bool isSynchronizingEpisodeSelection;
     private string statusMessage;
     private StatusPresentationKind statusKind;
 
@@ -222,6 +225,33 @@ public sealed class MainWindowViewModel : ObservableObject
     public ReadOnlyObservableCollection<EpisodeItemViewModel> UngroupedEpisodes =>
         ungroupedEpisodesView;
 
+    public EpisodeItemViewModel? SelectedEpisode
+    {
+        get => selectedEpisode;
+        set
+        {
+            if (SetProperty(ref selectedEpisode, value))
+            {
+                OnPropertyChanged(nameof(HasEpisodes));
+            }
+        }
+    }
+
+    public EpisodeItemViewModel? UngroupedSelectedEpisode
+    {
+        get => ungroupedSelectedEpisode;
+        set
+        {
+            if (SetProperty(ref ungroupedSelectedEpisode, value)
+                && !isSynchronizingEpisodeSelection)
+            {
+                SelectEpisode(value);
+            }
+        }
+    }
+
+    public bool HasEpisodes => selectedEpisode is not null;
+
     public ReadOnlyObservableCollection<UserIssueViewModel> Issues => issuesView;
 
     public bool HasIssues => issues.Count > 0;
@@ -306,12 +336,46 @@ public sealed class MainWindowViewModel : ObservableObject
         }
     }
 
+    internal void SelectEpisode(EpisodeItemViewModel? episode)
+    {
+        if (episode is null || isSynchronizingEpisodeSelection)
+        {
+            return;
+        }
+
+        isSynchronizingEpisodeSelection = true;
+        try
+        {
+            SelectedEpisode = episode;
+            foreach (DayGroupViewModel group in dayGroups)
+            {
+                group.SynchronizeSelection(episode);
+            }
+
+            UngroupedSelectedEpisode = ungroupedEpisodes.Contains(episode)
+                ? episode
+                : null;
+        }
+        finally
+        {
+            isSynchronizingEpisodeSelection = false;
+        }
+    }
+
     internal void SetEpisodeTitle(Guid episodeId, string title)
     {
         ApplyWorkspaceEdit(() => workspaceService.SetEpisodeTitle(
             workspace!,
             episodeId,
             title));
+    }
+
+    internal void SetEpisodePlot(Guid episodeId, string? plot)
+    {
+        ApplyWorkspaceEdit(() => workspaceService.SetEpisodePlot(
+            workspace!,
+            episodeId,
+            plot));
     }
 
     internal string GetEpisodeIssueText(string mediaFileName)
@@ -693,6 +757,13 @@ public sealed class MainWindowViewModel : ObservableObject
             ungroupedEpisodes.Add(episodeViewModels[episode.Id]);
         }
 
+        if (workspace.Episodes.Count > 0)
+        {
+            // The grids are still receiving their item collections here. Selecting the
+            // detail item does not require synchronizing their SelectedItem bindings.
+            SelectedEpisode = episodeViewModels[workspace.Episodes[0].Id];
+        }
+
         OnPropertyChanged(nameof(ShowNfoStatusText));
         OnPropertyChanged(nameof(ShowNfoCanRebuild));
         RefreshWorkspaceState();
@@ -717,6 +788,8 @@ public sealed class MainWindowViewModel : ObservableObject
 
         dayGroups.Clear();
         ungroupedEpisodes.Clear();
+        SelectedEpisode = null;
+        UngroupedSelectedEpisode = null;
         issues.Clear();
         Poster.PreviewSource = null;
         Fanart.PreviewSource = null;
@@ -1192,7 +1265,9 @@ public sealed class MainWindowViewModel : ObservableObject
         }
         catch (Exception)
         {
-            SetStatus(AppStrings.UnexpectedOperationFailure, StatusPresentationKind.Error);
+            SetStatus(
+                AppStrings.UnexpectedOperationFailure,
+                StatusPresentationKind.Error);
         }
         finally
         {

@@ -12,6 +12,7 @@ public sealed class EpisodeItemViewModel : ObservableObject
     private readonly MainWindowViewModel owner;
     private readonly WorkspaceEpisode episode;
     private string title;
+    private string plot;
     private DateTime? airedDate;
 
     internal EpisodeItemViewModel(
@@ -21,6 +22,7 @@ public sealed class EpisodeItemViewModel : ObservableObject
         this.owner = owner ?? throw new ArgumentNullException(nameof(owner));
         this.episode = episode ?? throw new ArgumentNullException(nameof(episode));
         title = episode.Title;
+        plot = episode.Plot ?? string.Empty;
         airedDate = ToDateTime(episode.AiredDate);
         LocateNfoCommand = new AsyncRelayCommand(
             () => owner.LocateNfoAsync(episode.NfoFilePath),
@@ -50,6 +52,19 @@ public sealed class EpisodeItemViewModel : ObservableObject
     }
 
     public int? SeasonNumber => episode.SeasonNumber;
+
+    public string Plot
+    {
+        get => plot;
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            if (SetProperty(ref plot, value))
+            {
+                owner.SetEpisodePlot(episode.Id, string.IsNullOrEmpty(value) ? null : value);
+            }
+        }
+    }
 
     public int? EpisodeNumber => episode.EpisodeNumber;
 
@@ -111,8 +126,10 @@ public sealed class EpisodeItemViewModel : ObservableObject
     internal void Refresh()
     {
         title = episode.Title;
+        plot = episode.Plot ?? string.Empty;
         airedDate = ToDateTime(episode.AiredDate);
         OnPropertyChanged(nameof(Title));
+        OnPropertyChanged(nameof(Plot));
         OnPropertyChanged(nameof(SeasonNumber));
         OnPropertyChanged(nameof(EpisodeNumber));
         OnPropertyChanged(nameof(SeasonEpisodeText));

@@ -311,6 +311,11 @@ public sealed class MainWindowViewModelIntegrationTests
             Guid episodeId,
             string title) => inner.SetEpisodeTitle(workspace, episodeId, title);
 
+        public void SetEpisodePlot(
+            ConcertWorkspace workspace,
+            Guid episodeId,
+            string? plot) => inner.SetEpisodePlot(workspace, episodeId, plot);
+
         public void SetDayAiredDate(
             ConcertWorkspace workspace,
             Guid dayGroupId,

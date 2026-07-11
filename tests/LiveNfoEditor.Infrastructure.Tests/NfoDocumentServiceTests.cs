@@ -56,6 +56,7 @@ public sealed class NfoDocumentServiceTests
             "  <aired>2025-05-01</aired>\r\n" +
             "  <season>1</season>\r\n" +
             "  <episode>2</episode>\r\n" +
+            "  <plot>第一行\r\n第二行</plot>\r\n" +
             "  <credits>unknown field</credits>\r\n" +
             "</episodedetails>\r\n";
         string filePath = directory.WriteUtf8File("episode.nfo", xml);
@@ -70,6 +71,7 @@ public sealed class NfoDocumentServiceTests
         Assert.Equal(new DateOnly(2025, 5, 1), metadata.AiredDate);
         Assert.Equal(1, metadata.SeasonNumber);
         Assert.Equal(2, metadata.EpisodeNumber);
+        Assert.Equal("第一行\n第二行", metadata.Plot);
         Assert.Empty(result.Warnings);
         Assert.Equal(
             NfoNewLineStyle.CrLf,
@@ -107,6 +109,7 @@ public sealed class NfoDocumentServiceTests
         Assert.Null(episode.AiredDate);
         Assert.Null(episode.SeasonNumber);
         Assert.Null(episode.EpisodeNumber);
+        Assert.Null(episode.Plot);
     }
 
     [Fact]

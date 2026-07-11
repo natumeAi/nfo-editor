@@ -17,7 +17,7 @@ public sealed class NfoDocumentService : INfoDocumentService
         ["title", "year", "plot"];
 
     private static readonly string[] EpisodeManagedElementOrder =
-        ["title", "aired", "season", "episode"];
+        ["title", "aired", "season", "episode", "plot"];
 
     private static readonly NfoDocumentFormat NewDocumentFormat = new(
         NfoTextEncoding.Utf8,
@@ -110,6 +110,12 @@ public sealed class NfoDocumentService : INfoDocumentService
                 "episode",
                 metadata.EpisodeNumber.GetValueOrDefault().ToString(
                     CultureInfo.InvariantCulture)));
+        if (!string.IsNullOrEmpty(metadata.Plot))
+        {
+            root.Add(new XElement(
+                "plot",
+                NormalizeNewLines(metadata.Plot, NfoNewLineStyle.Lf)));
+        }
 
         return CreateNewDocumentCandidate(root);
     }
@@ -253,6 +259,13 @@ public sealed class NfoDocumentService : INfoDocumentService
             update.EpisodeNumber,
             static value => value.ToString(CultureInfo.InvariantCulture),
             allowClear: false,
+            EpisodeManagedElementOrder);
+        hasChanges |= ApplyFieldEdit(
+            root,
+            "plot",
+            update.Plot,
+            static value => value,
+            allowClear: true,
             EpisodeManagedElementOrder);
 
         return CreateUpdateCandidate(parsed, hasChanges);
@@ -1037,12 +1050,14 @@ public sealed class NfoDocumentService : INfoDocumentService
         string? airedText = ReadManagedElementValue(root, "aired", warnings);
         string? seasonText = ReadManagedElementValue(root, "season", warnings);
         string? episodeText = ReadManagedElementValue(root, "episode", warnings);
+        string? plot = ReadManagedElementValue(root, "plot", warnings);
 
         return new EpisodeNfoMetadata(
             title,
             ParseOptionalDate(airedText, warnings),
             ParseOptionalInteger(seasonText, "season", mustBePositive: true, warnings),
-            ParseOptionalInteger(episodeText, "episode", mustBePositive: true, warnings));
+            ParseOptionalInteger(episodeText, "episode", mustBePositive: true, warnings),
+            plot);
     }
 
     private static string? ReadManagedElementValue(

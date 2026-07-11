@@ -266,6 +266,12 @@ public static class AppStrings
 
     public static string DisplayTitle => GetRequiredString(nameof(DisplayTitle));
 
+    public static string EpisodePlot => GetRequiredString(nameof(EpisodePlot));
+
+    public static string EpisodeDetails => GetRequiredString(nameof(EpisodeDetails));
+
+    public static string NoEpisodes => GetRequiredString(nameof(NoEpisodes));
+
     public static string SeasonEpisode => GetRequiredString(nameof(SeasonEpisode));
 
     public static string NfoStatus => GetRequiredString(nameof(NfoStatus));

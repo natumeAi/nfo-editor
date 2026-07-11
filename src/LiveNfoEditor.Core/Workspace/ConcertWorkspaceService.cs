@@ -246,6 +246,16 @@ public sealed class ConcertWorkspaceService : IConcertWorkspaceService
         RefreshValidation(workspace);
     }
 
+    public void SetEpisodePlot(
+        ConcertWorkspace workspace,
+        Guid episodeId,
+        string? plot)
+    {
+        PrepareEdit(workspace);
+        workspace.GetEpisode(episodeId).Metadata.Plot = plot;
+        RefreshValidation(workspace);
+    }
+
     public void SetDayAiredDate(
         ConcertWorkspace workspace,
         Guid dayGroupId,
@@ -859,7 +869,10 @@ public sealed class ConcertWorkspaceService : IConcertWorkspaceService
                             baseline.SeasonNumber),
                         CreateRequiredNumberEdit(
                             episode.Metadata.EpisodeNumber,
-                            baseline.EpisodeNumber)),
+                            baseline.EpisodeNumber),
+                        CreateOptionalStringEdit(
+                            episode.Metadata.Plot,
+                            baseline.Plot)),
                     cancellationToken).ConfigureAwait(false);
             }
             else if (episode.LoadStatus == NfoDocumentLoadStatus.Missing)
@@ -924,7 +937,8 @@ public sealed class ConcertWorkspaceService : IConcertWorkspaceService
                     metadata.Title,
                     metadata.AiredDate,
                     metadata.SeasonNumber,
-                    metadata.EpisodeNumber));
+                    metadata.EpisodeNumber,
+                    metadata.Plot));
         }
         catch (ArgumentException)
         {
@@ -1096,6 +1110,7 @@ public sealed class ConcertWorkspaceService : IConcertWorkspaceService
         {
             metadata.SeasonNumber = loaded!.SeasonNumber;
             metadata.EpisodeNumber = loaded.EpisodeNumber;
+            metadata.Plot = loaded.Plot;
         }
 
         return metadata;

@@ -219,6 +219,38 @@ public sealed class ConcertWorkspaceServiceTests
     }
 
     [Fact]
+    public async Task EpisodePlotUsesLoadedBaselineAndProducesAnUpdateOnlyWhenEdited()
+    {
+        TestContext context = CreateDefaultContext("Concert DAY1.mkv");
+        context.NfoDocumentService.SetEpisodeLoad(
+            GetNfoPath("Concert DAY1.mkv"),
+            ValidEpisode(
+                "Episode 1",
+                airedDate: null,
+                season: 1,
+                episode: 1,
+                Snapshot('A'),
+                plot: "Loaded plot"));
+        ConcertWorkspace workspace = await LoadWorkspaceAsync(context);
+        WorkspaceEpisode episode = Assert.Single(workspace.Episodes);
+
+        Assert.Equal("Loaded plot", episode.Plot);
+        Assert.False(episode.IsDirty);
+
+        context.Service.SetEpisodePlot(workspace, episode.Id, "Edited plot");
+        Assert.True(episode.IsDirty);
+
+        ConcertWorkspaceSaveResult result = await context.Service.SaveAsync(
+            workspace,
+            CancellationToken.None);
+
+        Assert.Equal(ConcertWorkspaceSaveStatus.Succeeded, result.Status);
+        Assert.Equal(NfoFieldEditKind.Set, context.NfoDocumentService.LastEpisodeUpdate?.Plot.Kind);
+        Assert.Equal("Edited plot", context.NfoDocumentService.LastEpisodeUpdate?.Plot.Value);
+        Assert.False(episode.IsDirty);
+    }
+
+    [Fact]
     public async Task SaveAsyncPreservesInitialAndCandidateSourceSnapshotsForUnifiedPlan()
     {
         NfoFileSnapshot initialSnapshot = Snapshot('5');
@@ -747,10 +779,11 @@ public sealed class ConcertWorkspaceServiceTests
         DateOnly? airedDate,
         int? season,
         int? episode,
-        NfoFileSnapshot snapshot)
+        NfoFileSnapshot snapshot,
+        string? plot = null)
     {
         return NfoDocumentLoadResult.CreateValid(
-            new EpisodeNfoMetadata(title, airedDate, season, episode),
+            new EpisodeNfoMetadata(title, airedDate, season, episode, plot),
             DocumentFormat,
             snapshot);
     }
@@ -851,6 +884,8 @@ public sealed class ConcertWorkspaceServiceTests
 
         public NfoFileSnapshot? UpdateCandidateSourceSnapshot { get; set; }
 
+        public EpisodeNfoUpdate? LastEpisodeUpdate { get; private set; }
+
         public int ShowLoadCount { get; private set; }
 
         public int EpisodeLoadCount { get; private set; }
@@ -918,10 +953,12 @@ public sealed class ConcertWorkspaceServiceTests
             EpisodeNfoUpdate update,
             CancellationToken cancellationToken)
         {
+            LastEpisodeUpdate = update;
             bool changed = update.Title.Kind != NfoFieldEditKind.Unchanged
                 || update.AiredDate.Kind != NfoFieldEditKind.Unchanged
                 || update.SeasonNumber.Kind != NfoFieldEditKind.Unchanged
-                || update.EpisodeNumber.Kind != NfoFieldEditKind.Unchanged;
+                || update.EpisodeNumber.Kind != NfoFieldEditKind.Unchanged
+                || update.Plot.Kind != NfoFieldEditKind.Unchanged;
             return Task.FromResult(UpdateCandidate(changed));
         }
 
