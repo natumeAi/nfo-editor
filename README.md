@@ -1,8 +1,8 @@
 # Live NFO Editor
 
-Live NFO Editor 是一个面向 Windows 的离线 WPF 工具，计划用于编辑 Emby 电视节目媒体库中的演唱会 NFO 与本地图片。当前仓库仅完成阶段 1 项目骨架，尚未实现 NFO 扫描、编辑、保存或图片管理，也没有可供最终用户使用的发布包。
+Live NFO Editor 是一个面向 Windows 的离线 WPF 工具，计划用于编辑 Emby 电视节目媒体库中的演唱会 NFO 与本地图片。当前已完成 Core 领域逻辑、演唱会根目录扫描和安全只读 NFO 加载；NFO 编辑/写回、图片管理、完整 UI 和最终用户发布包尚未完成。
 
-产品范围、工程约束和发布前验证边界以 [PROJECT_SPEC.md](PROJECT_SPEC.md) 为唯一规格。
+[PROJECT_SPEC.md](PROJECT_SPEC.md) 是产品与工程规格的单一入口，并按任务路由到 `docs/spec/` 下的权威主题模块；当前活动阶段和最近验证见 [CURRENT_WORK.md](CURRENT_WORK.md)。
 
 ## 当前技术基线
 

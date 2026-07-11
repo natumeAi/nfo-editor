@@ -16,6 +16,267 @@
     <value>Live NFO Editor</value>
   </data>
   <data name="ReadyMessage" xml:space="preserve">
-    <value>Live NFO Editor 项目骨架已就绪</value>
+    <value>请选择一个演唱会目录</value>
   </data>
+  <data name="OpenFolder" xml:space="preserve">
+    <value>打开目录</value>
+  </data>
+  <data name="Reload" xml:space="preserve">
+    <value>重新加载</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>保存</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>取消</value>
+  </data>
+  <data name="Confirm" xml:space="preserve">
+    <value>确认</value>
+  </data>
+  <data name="Retry" xml:space="preserve">
+    <value>重试</value>
+  </data>
+  <data name="RetrySelected" xml:space="preserve">
+    <value>重试所选项</value>
+  </data>
+  <data name="ForceOverwrite" xml:space="preserve">
+    <value>强制覆盖</value>
+  </data>
+  <data name="SaveItem" xml:space="preserve">
+    <value>保存项目</value>
+  </data>
+  <data name="ItemStatus" xml:space="preserve">
+    <value>状态</value>
+  </data>
+  <data name="VideoFileName" xml:space="preserve">
+    <value>视频文件名</value>
+  </data>
+  <data name="CurrentNumber" xml:space="preserve">
+    <value>当前编号</value>
+  </data>
+  <data name="ProposedNumber" xml:space="preserve">
+    <value>新编号</value>
+  </data>
+  <data name="RenumberPreviewTitle" xml:space="preserve">
+    <value>按文件名重新编号</value>
+  </data>
+  <data name="RenumberPreviewMessage" xml:space="preserve">
+    <value>确认后只修改当前内存中的季号和集号；仍需点击“保存”才会写入 NFO。</value>
+  </data>
+  <data name="SaveRecoveryTitle" xml:space="preserve">
+    <value>保存未全部完成</value>
+  </data>
+  <data name="SaveRecoveryInstruction" xml:space="preserve">
+    <value>选择要重试的失败或未尝试项目。只有发生外部修改冲突的项目才能逐项选择强制覆盖。</value>
+  </data>
+  <data name="SelectConcertDirectoryTitle" xml:space="preserve">
+    <value>选择演唱会目录</value>
+  </data>
+  <data name="SelectPosterTitle" xml:space="preserve">
+    <value>选择海报图片</value>
+  </data>
+  <data name="SelectFanartTitle" xml:space="preserve">
+    <value>选择背景图片</value>
+  </data>
+  <data name="ImageFileFilter" xml:space="preserve">
+    <value>图片文件 (*.jpg;*.jpeg;*.png)|*.jpg;*.jpeg;*.png|所有文件 (*.*)|*.*</value>
+  </data>
+  <data name="UnsavedChangesTitle" xml:space="preserve">
+    <value>未保存的修改</value>
+  </data>
+  <data name="UnsavedChangesMessage" xml:space="preserve">
+    <value>当前演唱会包含未保存的修改。请选择保存修改、放弃修改或取消当前操作。</value>
+  </data>
+  <data name="RequiredReloadTitle" xml:space="preserve"><value>必须重新加载</value></data>
+  <data name="RequiredReloadDiscardMessage" xml:space="preserve"><value>目录内容已变化，当前工作区不能继续安全保存。继续将放弃尚未写入的修改并重新加载或离开；是否继续？</value></data>
+  <data name="Discard" xml:space="preserve">
+    <value>放弃修改</value>
+  </data>
+  <data name="DeleteImageTitle" xml:space="preserve">
+    <value>删除图片</value>
+  </data>
+  <data name="DeletePosterMessage" xml:space="preserve">
+    <value>确定要删除当前海报吗？删除将在下次保存时执行，并且不会创建备份。</value>
+  </data>
+  <data name="DeleteFanartMessage" xml:space="preserve">
+    <value>确定要删除当前背景图片吗？删除将在下次保存时执行，并且不会创建备份。</value>
+  </data>
+  <data name="RebuildNfoTitle" xml:space="preserve">
+    <value>重建 NFO</value>
+  </data>
+  <data name="RebuildNfoMessageFormat" xml:space="preserve">
+    <value>确定将“{0}”标记为待重建吗？此操作现在只修改内存；保存时会用当前字段重建 NFO，原有内容将永久丢失且不会创建备份。</value>
+  </data>
+  <data name="ForceOverwriteTitle" xml:space="preserve">
+    <value>确认强制覆盖</value>
+  </data>
+  <data name="ForceOverwriteMessageFormat" xml:space="preserve">
+    <value>以下项目在加载后发生了外部修改。强制覆盖可能永久丢失这些修改，并且不会创建备份：&#xA;&#xA;{0}</value>
+  </data>
+  <data name="InformationTitle" xml:space="preserve">
+    <value>提示</value>
+  </data>
+  <data name="WarningTitle" xml:space="preserve">
+    <value>警告</value>
+  </data>
+  <data name="ErrorTitle" xml:space="preserve">
+    <value>错误</value>
+  </data>
+  <data name="NumberNotSet" xml:space="preserve">
+    <value>未设置</value>
+  </data>
+  <data name="EpisodeNumberFormat" xml:space="preserve">
+    <value>S{0:D2}E{1:D2}</value>
+  </data>
+  <data name="DayHeaderFormat" xml:space="preserve"><value>DAY {0}</value></data>
+  <data name="DirectoryLoadedFormat" xml:space="preserve"><value>已加载 {0} 个分集</value></data>
+  <data name="EpisodeInformation" xml:space="preserve"><value>分集</value></data>
+  <data name="Poster" xml:space="preserve"><value>海报</value></data>
+  <data name="Fanart" xml:space="preserve"><value>背景图</value></data>
+  <data name="ImagePartialRequiresReload" xml:space="preserve"><value>图片已部分写入。必须重新加载目录形成新的保存基线后再继续。</value></data>
+  <data name="ImagePartialReloaded" xml:space="preserve"><value>图片已部分写入并重新加载；未完成的图片修改仍待保存</value></data>
+  <data name="ImagePartialReloadFailed" xml:space="preserve"><value>图片已部分写入，但重新加载失败。请重新加载目录后再继续。</value></data>
+  <data name="ImagePendingDeletion" xml:space="preserve"><value>将在保存时删除</value></data>
+  <data name="ImagePreviewFailed" xml:space="preserve"><value>无法创建图片预览</value></data>
+  <data name="ImageReady" xml:space="preserve"><value>图片预览已就绪</value></data>
+  <data name="ImageSelected" xml:space="preserve"><value>已选择图片，保存后写入目录</value></data>
+  <data name="InvalidEdit" xml:space="preserve"><value>输入内容无效，请检查后重试</value></data>
+  <data name="IssueWithTargetFormat" xml:space="preserve"><value>{0}：{1}</value></data>
+  <data name="LoadingDirectory" xml:space="preserve"><value>正在读取目录…</value></data>
+  <data name="LoadingImage" xml:space="preserve"><value>正在读取图片…</value></data>
+  <data name="MediaConflictFormat" xml:space="preserve"><value>以下文件按 Windows 规则具有相同基名并竞争同一个 NFO：{0}</value></data>
+  <data name="MediaConflictStatus" xml:space="preserve"><value>目录存在 MKV/STRM 同基名冲突，编辑和保存已阻止</value></data>
+  <data name="MixedDate" xml:space="preserve"><value>混合日期；未修改时保留各分集原值</value></data>
+  <data name="NoDirectorySelected" xml:space="preserve"><value>尚未选择目录</value></data>
+  <data name="NoImage" xml:space="preserve"><value>未设置图片</value></data>
+  <data name="OpeningFileLocation" xml:space="preserve"><value>正在定位 NFO…</value></data>
+  <data name="OpeningLogDirectory" xml:space="preserve"><value>正在打开日志目录…</value></data>
+  <data name="OperationCanceled" xml:space="preserve"><value>操作已取消</value></data>
+  <data name="RebuildUnavailable" xml:space="preserve"><value>当前 NFO 状态不允许重建</value></data>
+  <data name="NfoPendingRebuild" xml:space="preserve"><value>已在内存中标记为待重建；保存时将无备份重建</value></data>
+  <data name="ReloadBeforeEditing" xml:space="preserve"><value>部分项目已经写入，请先重新加载再继续编辑</value></data>
+  <data name="SaveSucceeded" xml:space="preserve"><value>全部修改已保存</value></data>
+  <data name="SaveSucceededReloadFailed" xml:space="preserve"><value>修改已写入，但重新加载失败。请重新加载目录后再继续。</value></data>
+  <data name="MediaChangedReloadFailed" xml:space="preserve"><value>媒体文件列表已变化，但重新加载失败。请重新加载目录后再继续。</value></data>
+  <data name="Saving" xml:space="preserve"><value>正在保存…</value></data>
+  <data name="UnexpectedOperationFailure" xml:space="preserve"><value>操作未能完成。请重试或查看脱敏日志。</value></data>
+  <data name="UnknownItem" xml:space="preserve"><value>未知项目</value></data>
+
+  <data name="NfoStatusValid" xml:space="preserve"><value>NFO 已加载</value></data>
+  <data name="NfoStatusMissing" xml:space="preserve"><value>NFO 不存在，保存时将新建</value></data>
+  <data name="NfoStatusMalformed" xml:space="preserve"><value>NFO XML 已损坏</value></data>
+  <data name="NfoStatusWrongRoot" xml:space="preserve"><value>NFO 根元素不兼容</value></data>
+  <data name="NfoStatusNamespace" xml:space="preserve"><value>NFO 命名空间不受支持</value></data>
+  <data name="NfoStatusEncoding" xml:space="preserve"><value>NFO 编码无法安全写回</value></data>
+  <data name="NfoStatusAccessFailed" xml:space="preserve"><value>NFO 无法访问</value></data>
+  <data name="StatusCanceled" xml:space="preserve"><value>操作已取消</value></data>
+  <data name="StatusLoaded" xml:space="preserve"><value>目录已加载</value></data>
+  <data name="UnknownStatus" xml:space="preserve"><value>状态无法识别，请重新加载</value></data>
+  <data name="UnknownProblem" xml:space="preserve"><value>发现无法识别的问题，请重新加载</value></data>
+
+  <data name="ImageStatusReady" xml:space="preserve"><value>图片可用</value></data>
+  <data name="ImageStatusMissing" xml:space="preserve"><value>图片不存在</value></data>
+  <data name="ImageStatusAccessDenied" xml:space="preserve"><value>没有权限读取图片</value></data>
+  <data name="ImageStatusLocked" xml:space="preserve"><value>图片正被其他程序占用</value></data>
+  <data name="ImageStatusAccessFailed" xml:space="preserve"><value>无法读取图片</value></data>
+  <data name="ImageStatusPathNotAllowed" xml:space="preserve"><value>图片路径不在允许范围内</value></data>
+  <data name="ImageStatusInvalidRequest" xml:space="preserve"><value>图片请求无效，请重新选择</value></data>
+  <data name="ImageStatusEmpty" xml:space="preserve"><value>图片文件为空</value></data>
+  <data name="ImageStatusTooLarge" xml:space="preserve"><value>图片文件超过支持的大小</value></data>
+  <data name="ImageStatusUnsupported" xml:space="preserve"><value>只支持实际内容为 JPEG 或 PNG 的图片</value></data>
+  <data name="ImageStatusInvalidContent" xml:space="preserve"><value>图片内容已损坏或与格式不符</value></data>
+  <data name="ImageStatusDimensions" xml:space="preserve"><value>图片尺寸或像素数量超过安全上限</value></data>
+  <data name="ImageStatusPreviewFailed" xml:space="preserve"><value>无法生成安全尺寸的预览</value></data>
+
+  <data name="WorkspaceProblemMediaConflict" xml:space="preserve"><value>同基名 MKV/STRM 正在竞争一个分集 NFO，请在软件外处理后重新加载</value></data>
+  <data name="WorkspaceProblemDirectoryMissing" xml:space="preserve"><value>目录不存在或已经离线</value></data>
+  <data name="WorkspaceProblemNotDirectory" xml:space="preserve"><value>所选路径不是目录</value></data>
+  <data name="WorkspaceProblemDirectoryAccess" xml:space="preserve"><value>无法访问目录，请检查连接和权限</value></data>
+  <data name="NfoProblemMalformed" xml:space="preserve"><value>NFO XML 已损坏；确认后可重建单个文件</value></data>
+  <data name="NfoProblemWrongRoot" xml:space="preserve"><value>NFO 根元素不兼容；确认后可重建单个文件</value></data>
+  <data name="NfoProblemNamespace" xml:space="preserve"><value>NFO 使用了不受支持的命名空间</value></data>
+  <data name="NfoProblemEncoding" xml:space="preserve"><value>NFO 编码无法安全识别或写回</value></data>
+  <data name="NfoProblemAccess" xml:space="preserve"><value>NFO 无法访问，请检查权限或文件占用</value></data>
+  <data name="NfoProblemDuplicateField" xml:space="preserve"><value>NFO 含重复的受管字段，普通编辑只更新第一项</value></data>
+  <data name="NfoProblemInvalidField" xml:space="preserve"><value>NFO 含无效的受管字段值，请检查对应信息</value></data>
+  <data name="ImageProblemPathNotAllowed" xml:space="preserve"><value>受管图片路径无效</value></data>
+  <data name="ImageProblemDirectoryMissing" xml:space="preserve"><value>读取图片时目录已不可用</value></data>
+  <data name="ImageProblemAccessDenied" xml:space="preserve"><value>没有权限读取受管图片</value></data>
+  <data name="ImageProblemAccessFailed" xml:space="preserve"><value>受管图片读取失败</value></data>
+
+  <data name="ValidationFilename" xml:space="preserve"><value>文件名没有可识别的 DAY/PART 标记</value></data>
+  <data name="ValidationPartWithoutDay" xml:space="preserve"><value>文件名只有 PART，没有 DAY，将按未分组处理</value></data>
+  <data name="ValidationDuplicateDayPart" xml:space="preserve"><value>DAY/PART 标记重复，已使用完整文件名稳定排序</value></data>
+  <data name="ValidationMediaConflict" xml:space="preserve"><value>同基名媒体文件竞争同一个 NFO</value></data>
+  <data name="ValidationNumberConflict" xml:space="preserve"><value>季号和集号与其他分集重复，保存已阻止</value></data>
+  <data name="ValidationNumberOrder" xml:space="preserve"><value>新编号无法插入原顺序，已分配到当前季末尾</value></data>
+  <data name="ValidationNumberUnavailable" xml:space="preserve"><value>没有可用的正整数集号，保存已阻止</value></data>
+  <data name="ValidationShowTitle" xml:space="preserve"><value>节目标题不能为空</value></data>
+  <data name="ValidationYear" xml:space="preserve"><value>年份必须为空或四位数字</value></data>
+  <data name="ValidationEpisodeTitle" xml:space="preserve"><value>分集标题不能为空</value></data>
+  <data name="ValidationMixedDate" xml:space="preserve"><value>同一 DAY 含混合日期；未修改时会保留各原值</value></data>
+
+  <data name="SaveStatusNothing" xml:space="preserve"><value>没有需要保存的修改</value></data>
+  <data name="SaveStatusSucceeded" xml:space="preserve"><value>全部项目保存成功</value></data>
+  <data name="SaveStatusPartial" xml:space="preserve"><value>部分项目已保存，仍有项目未完成</value></data>
+  <data name="SaveStatusFailed" xml:space="preserve"><value>保存失败，修改仍保留在界面中</value></data>
+  <data name="SaveStatusConflict" xml:space="preserve"><value>目标在加载后发生外部修改</value></data>
+  <data name="SaveStatusMediaChanged" xml:space="preserve"><value>目录中的媒体文件列表已变化，请重新加载</value></data>
+  <data name="SaveStatusRequiresReload" xml:space="preserve"><value>当前保存基线已失效，请重新加载</value></data>
+  <data name="SaveItemSucceeded" xml:space="preserve"><value>成功</value></data>
+  <data name="SaveItemPartial" xml:space="preserve"><value>部分成功，必须重新加载</value></data>
+  <data name="SaveItemFailed" xml:space="preserve"><value>失败</value></data>
+  <data name="SaveItemConflict" xml:space="preserve"><value>外部修改冲突</value></data>
+  <data name="SaveItemNotAttempted" xml:space="preserve"><value>尚未尝试</value></data>
+  <data name="SaveProblemValidation" xml:space="preserve"><value>元数据验证未通过，未写入任何文件</value></data>
+  <data name="SaveProblemDuplicateTarget" xml:space="preserve"><value>多个项目指向同一目标，保存已阻止</value></data>
+  <data name="SaveProblemSourceUnavailable" xml:space="preserve"><value>候选来源状态不可用，请重新加载</value></data>
+  <data name="SaveProblemCandidate" xml:space="preserve"><value>无法生成有效的 NFO 候选</value></data>
+  <data name="SaveProblemInvalidPath" xml:space="preserve"><value>保存目标不在所选目录内</value></data>
+  <data name="SaveProblemAccess" xml:space="preserve"><value>目标无法访问，请检查连接、权限或占用</value></data>
+  <data name="SaveProblemConflict" xml:space="preserve"><value>目标在加载后发生外部修改</value></data>
+  <data name="SaveProblemTemporaryFile" xml:space="preserve"><value>安全临时文件未能完整创建或写入</value></data>
+  <data name="SaveProblemCommit" xml:space="preserve"><value>临时文件未能提交到最终目标</value></data>
+  <data name="SaveProblemCleanup" xml:space="preserve"><value>图片已写入但旧变体清理未全部完成</value></data>
+  <data name="SaveProblemTemporaryCleanup" xml:space="preserve"><value>保存失败且临时文件清理未完成</value></data>
+
+  <data name="FileRevealSucceeded" xml:space="preserve"><value>已在资源管理器中定位 NFO</value></data>
+  <data name="FileRevealInvalidPath" xml:space="preserve"><value>NFO 定位路径无效</value></data>
+  <data name="FileRevealUnavailable" xml:space="preserve"><value>无法确定 Windows 资源管理器位置</value></data>
+  <data name="FileRevealFailed" xml:space="preserve"><value>无法启动资源管理器</value></data>
+  <data name="LogDirectoryOpened" xml:space="preserve"><value>已打开日志目录</value></data>
+  <data name="LogDirectoryUnavailable" xml:space="preserve"><value>日志目录不可用</value></data>
+  <data name="LogDirectoryLaunchFailed" xml:space="preserve"><value>无法打开日志目录</value></data>
+  <data name="SettingsUsingDefaults" xml:space="preserve"><value>设置内容无效或版本不受支持，本次已使用默认设置</value></data>
+  <data name="WorkingAreaUnavailable" xml:space="preserve"><value>无法取得显示器工作区，窗口位置未恢复</value></data>
+  <data name="WindowPlacementFailed" xml:space="preserve"><value>窗口位置恢复失败，已使用当前可见位置</value></data>
+  <data name="SettingsLoadFailed" xml:space="preserve"><value>便携设置读取失败，本次使用内存设置</value></data>
+  <data name="RecentDirectoryUnavailable" xml:space="preserve"><value>最近目录当前不可访问，请重新选择或稍后重试</value></data>
+  <data name="SettingsNotPersisted" xml:space="preserve"><value>应用目录不可写，最近目录和窗口状态仅保留在本次运行内存中</value></data>
+  <data name="SettingsSaveCanceled" xml:space="preserve"><value>设置保存已取消，本次窗口状态和最近目录可能未保存。</value></data>
+  <data name="SettingsSaveInvalid" xml:space="preserve"><value>设置内容无效，本次窗口状态和最近目录未保存。</value></data>
+  <data name="SettingsSaveFailed" xml:space="preserve"><value>设置保存失败，本次窗口状态和最近目录可能未保存。</value></data>
+  <data name="WindowPlacementNotPersisted" xml:space="preserve"><value>无法记录当前窗口位置；其他设置已保存。</value></data>
+  <data name="CurrentDirectory" xml:space="preserve"><value>当前目录</value></data>
+  <data name="ShowInformation" xml:space="preserve"><value>节目信息</value></data>
+  <data name="ShowTitle" xml:space="preserve"><value>标题</value></data>
+  <data name="ShowYear" xml:space="preserve"><value>年份</value></data>
+  <data name="ShowPlot" xml:space="preserve"><value>简介</value></data>
+  <data name="SelectImage" xml:space="preserve"><value>选择或替换图片</value></data>
+  <data name="DeleteImage" xml:space="preserve"><value>删除图片</value></data>
+  <data name="UndoImageChange" xml:space="preserve"><value>撤销图片修改</value></data>
+  <data name="Renumber" xml:space="preserve"><value>按文件名重新编号</value></data>
+  <data name="OpenLogs" xml:space="preserve"><value>打开日志目录</value></data>
+  <data name="Problems" xml:space="preserve"><value>问题</value></data>
+  <data name="UngroupedEpisodes" xml:space="preserve"><value>未分组分集</value></data>
+  <data name="AiredDate" xml:space="preserve"><value>日期</value></data>
+  <data name="ClearDate" xml:space="preserve"><value>清空日期</value></data>
+  <data name="ResetDate" xml:space="preserve"><value>恢复加载值</value></data>
+  <data name="DisplayTitle" xml:space="preserve"><value>显示标题</value></data>
+  <data name="SeasonEpisode" xml:space="preserve"><value>季 / 集</value></data>
+  <data name="NfoStatus" xml:space="preserve"><value>NFO 状态</value></data>
+  <data name="LocateNfo" xml:space="preserve"><value>定位 NFO</value></data>
+  <data name="RebuildNfo" xml:space="preserve"><value>重建 NFO</value></data>
+  <data name="Unsaved" xml:space="preserve"><value>有未保存修改</value></data>
+  <data name="NoWorkspace" xml:space="preserve"><value>打开一个演唱会目录开始编辑</value></data>
 </root>

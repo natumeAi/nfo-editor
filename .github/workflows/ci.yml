@@ -27,10 +27,13 @@ jobs:
           global-json-file: global.json
 
       - name: Restore
-        run: dotnet restore LiveNfoEditor.sln --configfile NuGet.Config --locked-mode
+        run: dotnet restore LiveNfoEditor.sln --configfile NuGet.Config --locked-mode --property:Platform=x64
+
+      - name: Check formatting
+        run: dotnet format LiveNfoEditor.sln --verify-no-changes --no-restore
 
       - name: Build
         run: dotnet build LiveNfoEditor.sln --configuration Release --no-restore --property:Platform=x64
 
       - name: Test
-        run: dotnet test LiveNfoEditor.sln --configuration Release --no-build --no-restore --property:Platform=x64
+        run: dotnet test LiveNfoEditor.sln --configuration Release --no-build --no-restore --property:Platform=x64 --property:RunSlowTests=true

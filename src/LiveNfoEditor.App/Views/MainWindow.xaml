@@ -3,20 +3,605 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:behaviors="clr-namespace:LiveNfoEditor.App.Behaviors"
+        xmlns:resources="clr-namespace:LiveNfoEditor.App.Resources"
+        xmlns:vm="clr-namespace:LiveNfoEditor.App.ViewModels"
         mc:Ignorable="d"
         Title="{Binding WindowTitle}"
         Width="1120"
         Height="760"
-        MinWidth="800"
-        MinHeight="520"
-        WindowStartupLocation="CenterScreen">
+        MinWidth="760"
+        MinHeight="480"
+        Closing="Window_Closing"
+        DpiChanged="Window_DpiChanged"
+        WindowStartupLocation="CenterScreen"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True">
+  <Window.InputBindings>
+    <KeyBinding Key="O"
+                Modifiers="Control"
+                Command="{Binding OpenFolderCommand}" />
+    <KeyBinding Key="S"
+                Modifiers="Control"
+                Command="{Binding SaveCommand}" />
+    <KeyBinding Key="F5"
+                Command="{Binding ReloadCommand}" />
+  </Window.InputBindings>
+
+  <Window.Resources>
+    <Style x:Key="SectionHeadingStyle" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="16" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Margin" Value="0,0,0,10" />
+    </Style>
+
+    <Style x:Key="FieldLabelStyle" TargetType="TextBlock">
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Margin" Value="0,0,0,4" />
+    </Style>
+
+    <Style x:Key="EpisodeGridStyle" TargetType="DataGrid">
+      <Setter Property="Margin" Value="0,6,0,0" />
+      <Setter Property="MinHeight" Value="80" />
+      <Setter Property="MaxHeight" Value="260" />
+      <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto" />
+      <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
+    </Style>
+
+    <DataTemplate x:Key="EpisodeActionsTemplate">
+      <StackPanel HorizontalAlignment="Center" Orientation="Horizontal">
+        <Button Style="{StaticResource IconButtonStyle}"
+                Width="30"
+                Height="30"
+                Margin="0,0,4,0"
+                AutomationProperties.Name="{x:Static resources:AppStrings.LocateNfo}"
+                Command="{Binding LocateNfoCommand}"
+                Content="&#xE838;"
+                ToolTip="{x:Static resources:AppStrings.LocateNfo}" />
+        <Button Style="{StaticResource IconButtonStyle}"
+                Width="30"
+                Height="30"
+                Margin="0"
+                AutomationProperties.Name="{x:Static resources:AppStrings.RebuildNfo}"
+                Command="{Binding RebuildNfoCommand}"
+                Content="&#xE777;"
+                ToolTip="{x:Static resources:AppStrings.RebuildNfo}"
+                Visibility="{Binding CanRebuild, Converter={StaticResource BooleanToVisibilityConverter}}" />
+      </StackPanel>
+    </DataTemplate>
+  </Window.Resources>
+
   <Grid>
-    <TextBlock HorizontalAlignment="Center"
-               VerticalAlignment="Center"
-               AutomationProperties.Name="{Binding ReadyMessage}"
-               FontSize="18"
-               Text="{Binding ReadyMessage}"
-               TextAlignment="Center"
-               TextWrapping="Wrap" />
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+
+    <Border Grid.Row="0"
+            Padding="10,8"
+            Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}"
+            BorderBrush="{DynamicResource {x:Static SystemColors.ActiveBorderBrushKey}}"
+            BorderThickness="0,0,0,1">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <StackPanel Grid.Column="0" Orientation="Horizontal">
+          <Button Style="{StaticResource ToolbarButtonStyle}"
+                  AutomationProperties.Name="{x:Static resources:AppStrings.OpenFolder}"
+                  Command="{Binding OpenFolderCommand}">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Margin="0,0,7,0"
+                         FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                         Text="&#xE8E5;" />
+              <TextBlock Text="{x:Static resources:AppStrings.OpenFolder}" />
+            </StackPanel>
+          </Button>
+          <Button Style="{StaticResource ToolbarButtonStyle}"
+                  AutomationProperties.Name="{x:Static resources:AppStrings.Reload}"
+                  Command="{Binding ReloadCommand}">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Margin="0,0,7,0"
+                         FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                         Text="&#xE72C;" />
+              <TextBlock Text="{x:Static resources:AppStrings.Reload}" />
+            </StackPanel>
+          </Button>
+          <Button Style="{StaticResource ToolbarButtonStyle}"
+                  AutomationProperties.Name="{x:Static resources:AppStrings.Save}"
+                  Command="{Binding SaveCommand}">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Margin="0,0,7,0"
+                         FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                         Text="&#xE74E;" />
+              <TextBlock Text="{x:Static resources:AppStrings.Save}" />
+            </StackPanel>
+          </Button>
+          <Button Style="{StaticResource ToolbarButtonStyle}"
+                  AutomationProperties.Name="{x:Static resources:AppStrings.OpenLogs}"
+                  Command="{Binding OpenLogsCommand}">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Margin="0,0,7,0"
+                         FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                         Text="&#xE8A5;" />
+              <TextBlock Text="{x:Static resources:AppStrings.OpenLogs}" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+
+        <Grid Grid.Column="1" Margin="12,0,0,0">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+          <TextBlock Margin="0,0,6,0"
+                     VerticalAlignment="Center"
+                     FontWeight="SemiBold"
+                     Text="{x:Static resources:AppStrings.CurrentDirectory}" />
+          <TextBlock Grid.Column="1"
+                     VerticalAlignment="Center"
+                     AutomationProperties.Name="{x:Static resources:AppStrings.CurrentDirectory}"
+                     Text="{Binding CurrentDirectory}"
+                     TextTrimming="CharacterEllipsis"
+                     ToolTip="{Binding CurrentDirectory}" />
+        </Grid>
+      </Grid>
+    </Border>
+
+    <Grid Grid.Row="1">
+      <TabControl x:Name="WorkspaceTabs"
+                  Margin="10"
+                  AutomationProperties.Name="{x:Static resources:AppStrings.WindowTitle}"
+                  IsEnabled="{Binding CanEditWorkspace}"
+                  Visibility="{Binding HasWorkspace, Converter={StaticResource BooleanToVisibilityConverter}}">
+        <TabItem Header="{x:Static resources:AppStrings.ShowInformation}">
+          <ScrollViewer HorizontalScrollBarVisibility="Disabled"
+                        VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="12">
+              <TextBlock Style="{StaticResource SectionHeadingStyle}"
+                         Text="{x:Static resources:AppStrings.ShowInformation}" />
+
+              <Grid MaxWidth="900" HorizontalAlignment="Left">
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="Auto" />
+                  <RowDefinition Height="Auto" />
+                  <RowDefinition Height="Auto" />
+                  <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="140" />
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Style="{StaticResource FieldLabelStyle}"
+                           Text="{x:Static resources:AppStrings.ShowTitle}" />
+                <TextBlock Grid.Column="1"
+                           Margin="12,0,0,4"
+                           Style="{StaticResource FieldLabelStyle}"
+                           Text="{x:Static resources:AppStrings.ShowYear}" />
+                <TextBox Grid.Row="1"
+                         TabIndex="10"
+                         AutomationProperties.Name="{x:Static resources:AppStrings.ShowTitle}"
+                         MaxLength="1024"
+                         Text="{Binding ShowTitle, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBox Grid.Row="1"
+                         Grid.Column="1"
+                         Margin="12,0,0,0"
+                         TabIndex="11"
+                         AutomationProperties.Name="{x:Static resources:AppStrings.ShowYear}"
+                         behaviors:NumericTextBoxBehavior.IsEnabled="True"
+                         MaxLength="4"
+                         Text="{Binding ShowYear, UpdateSourceTrigger=PropertyChanged}" />
+
+                <TextBlock Grid.Row="2"
+                           Grid.ColumnSpan="2"
+                           Margin="0,14,0,4"
+                           Style="{StaticResource FieldLabelStyle}"
+                           Text="{x:Static resources:AppStrings.ShowPlot}" />
+                <TextBox Grid.Row="3"
+                         Grid.ColumnSpan="2"
+                         MinHeight="150"
+                         MaxHeight="280"
+                         TabIndex="12"
+                         AcceptsReturn="True"
+                         AutomationProperties.Name="{x:Static resources:AppStrings.ShowPlot}"
+                         Text="{Binding ShowPlot, UpdateSourceTrigger=PropertyChanged}"
+                         TextWrapping="Wrap"
+                         VerticalContentAlignment="Top"
+                         VerticalScrollBarVisibility="Auto" />
+              </Grid>
+
+              <DockPanel Margin="0,10,0,18" LastChildFill="False">
+                <TextBlock Margin="0,0,10,0"
+                           VerticalAlignment="Center"
+                           Text="{Binding ShowNfoStatusText}" />
+                <Button Style="{StaticResource IconButtonStyle}"
+                        AutomationProperties.Name="{x:Static resources:AppStrings.LocateNfo}"
+                        Command="{Binding LocateShowNfoCommand}"
+                        Content="&#xE838;"
+                        ToolTip="{x:Static resources:AppStrings.LocateNfo}" />
+                <Button Style="{StaticResource IconButtonStyle}"
+                        AutomationProperties.Name="{x:Static resources:AppStrings.RebuildNfo}"
+                        Command="{Binding RebuildShowNfoCommand}"
+                        Content="&#xE777;"
+                        ToolTip="{x:Static resources:AppStrings.RebuildNfo}"
+                        Visibility="{Binding ShowNfoCanRebuild, Converter={StaticResource BooleanToVisibilityConverter}}" />
+              </DockPanel>
+
+              <WrapPanel>
+                <StackPanel Width="226" Margin="0,0,24,18">
+                  <TextBlock Style="{StaticResource SectionHeadingStyle}"
+                             Text="{Binding Poster.Heading}" />
+                  <Border x:Name="PosterPreviewFrame"
+                          Width="210"
+                          Height="315"
+                          Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}"
+                          BorderBrush="{DynamicResource {x:Static SystemColors.ActiveBorderBrushKey}}"
+                          BorderThickness="1">
+                    <Grid>
+                      <Image AutomationProperties.Name="{x:Static resources:AppStrings.Poster}"
+                             Source="{Binding Poster.PreviewSource}"
+                             Stretch="Uniform" />
+                      <TextBlock HorizontalAlignment="Center"
+                                 VerticalAlignment="Center"
+                                 Margin="12"
+                                 Text="{Binding Poster.StatusText}"
+                                 TextAlignment="Center"
+                                 TextWrapping="Wrap">
+                        <TextBlock.Style>
+                          <Style TargetType="TextBlock">
+                            <Setter Property="Visibility" Value="Visible" />
+                            <Style.Triggers>
+                              <DataTrigger Binding="{Binding Poster.HasPreview}" Value="True">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                              </DataTrigger>
+                            </Style.Triggers>
+                          </Style>
+                        </TextBlock.Style>
+                      </TextBlock>
+                    </Grid>
+                  </Border>
+                  <StackPanel Margin="0,8,0,0" Orientation="Horizontal">
+                    <Button Style="{StaticResource IconButtonStyle}"
+                            AutomationProperties.Name="{x:Static resources:AppStrings.SelectImage}"
+                            Command="{Binding Poster.SelectCommand}"
+                            Content="&#xE8B7;"
+                            ToolTip="{x:Static resources:AppStrings.SelectImage}" />
+                    <Button Style="{StaticResource IconButtonStyle}"
+                            AutomationProperties.Name="{x:Static resources:AppStrings.DeleteImage}"
+                            Command="{Binding Poster.DeleteCommand}"
+                            Content="&#xE74D;"
+                            ToolTip="{x:Static resources:AppStrings.DeleteImage}" />
+                    <Button Style="{StaticResource IconButtonStyle}"
+                            AutomationProperties.Name="{x:Static resources:AppStrings.UndoImageChange}"
+                            Command="{Binding Poster.KeepCommand}"
+                            Content="&#xE7A7;"
+                            ToolTip="{x:Static resources:AppStrings.UndoImageChange}" />
+                  </StackPanel>
+                </StackPanel>
+
+                <StackPanel Width="416" Margin="0,0,0,18">
+                  <TextBlock Style="{StaticResource SectionHeadingStyle}"
+                             Text="{Binding Fanart.Heading}" />
+                  <Border x:Name="FanartPreviewFrame"
+                          Width="400"
+                          Height="225"
+                          Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}"
+                          BorderBrush="{DynamicResource {x:Static SystemColors.ActiveBorderBrushKey}}"
+                          BorderThickness="1">
+                    <Grid>
+                      <Image AutomationProperties.Name="{x:Static resources:AppStrings.Fanart}"
+                             Source="{Binding Fanart.PreviewSource}"
+                             Stretch="Uniform" />
+                      <TextBlock HorizontalAlignment="Center"
+                                 VerticalAlignment="Center"
+                                 Margin="12"
+                                 Text="{Binding Fanart.StatusText}"
+                                 TextAlignment="Center"
+                                 TextWrapping="Wrap">
+                        <TextBlock.Style>
+                          <Style TargetType="TextBlock">
+                            <Setter Property="Visibility" Value="Visible" />
+                            <Style.Triggers>
+                              <DataTrigger Binding="{Binding Fanart.HasPreview}" Value="True">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                              </DataTrigger>
+                            </Style.Triggers>
+                          </Style>
+                        </TextBlock.Style>
+                      </TextBlock>
+                    </Grid>
+                  </Border>
+                  <StackPanel Margin="0,8,0,0" Orientation="Horizontal">
+                    <Button Style="{StaticResource IconButtonStyle}"
+                            AutomationProperties.Name="{x:Static resources:AppStrings.SelectImage}"
+                            Command="{Binding Fanart.SelectCommand}"
+                            Content="&#xE8B7;"
+                            ToolTip="{x:Static resources:AppStrings.SelectImage}" />
+                    <Button Style="{StaticResource IconButtonStyle}"
+                            AutomationProperties.Name="{x:Static resources:AppStrings.DeleteImage}"
+                            Command="{Binding Fanart.DeleteCommand}"
+                            Content="&#xE74D;"
+                            ToolTip="{x:Static resources:AppStrings.DeleteImage}" />
+                    <Button Style="{StaticResource IconButtonStyle}"
+                            AutomationProperties.Name="{x:Static resources:AppStrings.UndoImageChange}"
+                            Command="{Binding Fanart.KeepCommand}"
+                            Content="&#xE7A7;"
+                            ToolTip="{x:Static resources:AppStrings.UndoImageChange}" />
+                  </StackPanel>
+                </StackPanel>
+              </WrapPanel>
+            </StackPanel>
+          </ScrollViewer>
+        </TabItem>
+
+        <TabItem Header="{x:Static resources:AppStrings.EpisodeInformation}">
+          <Grid Margin="12">
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <DockPanel Margin="0,0,0,10">
+              <TextBlock Style="{StaticResource SectionHeadingStyle}"
+                         Text="{x:Static resources:AppStrings.EpisodeInformation}" />
+              <Button DockPanel.Dock="Right"
+                      Style="{StaticResource ToolbarButtonStyle}"
+                      AutomationProperties.Name="{x:Static resources:AppStrings.Renumber}"
+                      Command="{Binding RenumberCommand}">
+                <StackPanel Orientation="Horizontal">
+                  <TextBlock Margin="0,0,7,0"
+                             FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                             Text="&#xE8AB;" />
+                  <TextBlock Text="{x:Static resources:AppStrings.Renumber}" />
+                </StackPanel>
+              </Button>
+            </DockPanel>
+
+            <ScrollViewer Grid.Row="1"
+                          HorizontalScrollBarVisibility="Auto"
+                          VerticalScrollBarVisibility="Auto">
+              <StackPanel>
+                <ItemsControl ItemsSource="{Binding DayGroups}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type vm:DayGroupViewModel}">
+                      <Border Margin="0,0,0,14"
+                              Padding="0,0,0,12"
+                              BorderBrush="{DynamicResource {x:Static SystemColors.ActiveBorderBrushKey}}"
+                              BorderThickness="0,0,0,1">
+                        <StackPanel>
+                          <DockPanel>
+                            <TextBlock Margin="0,0,18,0"
+                                       VerticalAlignment="Center"
+                                       FontSize="15"
+                                       FontWeight="SemiBold"
+                                       Text="{Binding Header}" />
+                            <DatePicker VerticalAlignment="Center"
+                                        AutomationProperties.Name="{x:Static resources:AppStrings.AiredDate}"
+                                        SelectedDate="{Binding SelectedDate, UpdateSourceTrigger=PropertyChanged}" />
+                            <Button Style="{StaticResource IconButtonStyle}"
+                                    Margin="6,0,4,0"
+                                    AutomationProperties.Name="{x:Static resources:AppStrings.ClearDate}"
+                                    Command="{Binding ClearDateCommand}"
+                                    Content="&#xE711;"
+                                    ToolTip="{x:Static resources:AppStrings.ClearDate}" />
+                            <Button Style="{StaticResource IconButtonStyle}"
+                                    Margin="0"
+                                    AutomationProperties.Name="{x:Static resources:AppStrings.ResetDate}"
+                                    Command="{Binding ResetDateCommand}"
+                                    Content="&#xE7A7;"
+                                    ToolTip="{x:Static resources:AppStrings.ResetDate}" />
+                            <TextBlock Margin="10,0,0,0"
+                                       VerticalAlignment="Center"
+                                       FontWeight="SemiBold"
+                                       Text="{Binding DateStatusText}"
+                                       TextWrapping="Wrap" />
+                          </DockPanel>
+
+                          <DataGrid Style="{StaticResource EpisodeGridStyle}"
+                                    AutomationProperties.Name="{Binding Header}"
+                                    ItemsSource="{Binding Episodes}">
+                            <DataGrid.Columns>
+                              <DataGridTextColumn Width="2*"
+                                                  IsReadOnly="True"
+                                                  Header="{x:Static resources:AppStrings.VideoFileName}"
+                                                  Binding="{Binding VideoFileName}" />
+                              <DataGridTextColumn Width="2*"
+                                                  Header="{x:Static resources:AppStrings.DisplayTitle}"
+                                                  Binding="{Binding Title, UpdateSourceTrigger=PropertyChanged}" />
+                              <DataGridTextColumn Width="90"
+                                                  IsReadOnly="True"
+                                                  Header="{x:Static resources:AppStrings.SeasonEpisode}"
+                                                  Binding="{Binding SeasonEpisodeText}" />
+                              <DataGridTextColumn Width="150"
+                                                  IsReadOnly="True"
+                                                  Header="{x:Static resources:AppStrings.NfoStatus}"
+                                                  Binding="{Binding ItemStatusText}" />
+                              <DataGridTemplateColumn Width="82"
+                                                      CellTemplate="{StaticResource EpisodeActionsTemplate}" />
+                            </DataGrid.Columns>
+                          </DataGrid>
+                        </StackPanel>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <StackPanel Margin="0,2,0,12">
+                  <TextBlock Style="{StaticResource SectionHeadingStyle}"
+                             Text="{x:Static resources:AppStrings.UngroupedEpisodes}" />
+                  <DataGrid Style="{StaticResource EpisodeGridStyle}"
+                            AutomationProperties.Name="{x:Static resources:AppStrings.UngroupedEpisodes}"
+                            ItemsSource="{Binding UngroupedEpisodes}">
+                    <DataGrid.Columns>
+                      <DataGridTextColumn Width="2*"
+                                          IsReadOnly="True"
+                                          Header="{x:Static resources:AppStrings.VideoFileName}"
+                                          Binding="{Binding VideoFileName}" />
+                      <DataGridTextColumn Width="2*"
+                                          Header="{x:Static resources:AppStrings.DisplayTitle}"
+                                          Binding="{Binding Title, UpdateSourceTrigger=PropertyChanged}" />
+                      <DataGridTextColumn Width="90"
+                                          IsReadOnly="True"
+                                          Header="{x:Static resources:AppStrings.SeasonEpisode}"
+                                          Binding="{Binding SeasonEpisodeText}" />
+                      <DataGridTemplateColumn Width="145"
+                                              Header="{x:Static resources:AppStrings.AiredDate}">
+                        <DataGridTemplateColumn.CellTemplate>
+                          <DataTemplate>
+                            <DatePicker AutomationProperties.Name="{x:Static resources:AppStrings.AiredDate}"
+                                        SelectedDate="{Binding AiredDate, UpdateSourceTrigger=PropertyChanged}" />
+                          </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                      </DataGridTemplateColumn>
+                      <DataGridTextColumn Width="150"
+                                          IsReadOnly="True"
+                                          Header="{x:Static resources:AppStrings.NfoStatus}"
+                                          Binding="{Binding ItemStatusText}" />
+                      <DataGridTemplateColumn Width="82"
+                                              CellTemplate="{StaticResource EpisodeActionsTemplate}" />
+                    </DataGrid.Columns>
+                  </DataGrid>
+                </StackPanel>
+              </StackPanel>
+            </ScrollViewer>
+          </Grid>
+        </TabItem>
+      </TabControl>
+
+      <TextBlock HorizontalAlignment="Center"
+                 VerticalAlignment="Center"
+                 Margin="24"
+                 AutomationProperties.Name="{x:Static resources:AppStrings.NoWorkspace}"
+                 FontSize="18"
+                 Text="{x:Static resources:AppStrings.NoWorkspace}"
+                 TextAlignment="Center"
+                 TextWrapping="Wrap">
+        <TextBlock.Style>
+          <Style TargetType="TextBlock">
+            <Setter Property="Visibility" Value="Visible" />
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding HasWorkspace}" Value="True">
+                <Setter Property="Visibility" Value="Collapsed" />
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </TextBlock.Style>
+      </TextBlock>
+    </Grid>
+
+    <Expander Grid.Row="2"
+              Margin="10,0,10,8"
+              Header="{x:Static resources:AppStrings.Problems}"
+              IsExpanded="True"
+              Visibility="{Binding HasIssues, Converter={StaticResource BooleanToVisibilityConverter}}">
+      <ScrollViewer MaxHeight="130" VerticalScrollBarVisibility="Auto">
+        <ItemsControl ItemsSource="{Binding Issues}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="{x:Type vm:UserIssueViewModel}">
+              <DockPanel Margin="0,2">
+                <TextBlock Margin="0,0,7,0"
+                           VerticalAlignment="Top"
+                           FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets">
+                  <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                      <Setter Property="Text" Value="&#xE7BA;" />
+                      <Setter Property="Foreground" Value="#9D5D00" />
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsError}" Value="True">
+                          <Setter Property="Foreground" Value="#C42B1C" />
+                          <Setter Property="Text" Value="&#xEA39;" />
+                        </DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </TextBlock.Style>
+                </TextBlock>
+                <StackPanel>
+                  <TextBlock FontWeight="SemiBold"
+                             Text="{Binding TargetName}"
+                             Visibility="{Binding HasTarget, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                  <TextBlock Text="{Binding Message}"
+                             TextWrapping="Wrap" />
+                </StackPanel>
+              </DockPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </Expander>
+
+    <Border Grid.Row="3"
+            Padding="10,6"
+            Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}"
+            BorderBrush="{DynamicResource {x:Static SystemColors.ActiveBorderBrushKey}}"
+            BorderThickness="0,1,0,0">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <TextBlock Margin="0,0,7,0"
+                   VerticalAlignment="Center"
+                   FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets">
+          <TextBlock.Style>
+            <Style TargetType="TextBlock">
+              <Setter Property="Text" Value="&#xE946;" />
+              <Style.Triggers>
+                <DataTrigger Binding="{Binding StatusKind}" Value="{x:Static vm:StatusPresentationKind.Busy}">
+                  <Setter Property="Text" Value="&#xE895;" />
+                  <Setter Property="Foreground"
+                          Value="{DynamicResource {x:Static SystemColors.HighlightBrushKey}}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding StatusKind}" Value="{x:Static vm:StatusPresentationKind.Success}">
+                  <Setter Property="Text" Value="&#xE73E;" />
+                  <Setter Property="Foreground" Value="#107C10" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding StatusKind}" Value="{x:Static vm:StatusPresentationKind.Warning}">
+                  <Setter Property="Text" Value="&#xE7BA;" />
+                  <Setter Property="Foreground" Value="#9D5D00" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding StatusKind}" Value="{x:Static vm:StatusPresentationKind.Error}">
+                  <Setter Property="Text" Value="&#xEA39;" />
+                  <Setter Property="Foreground" Value="#C42B1C" />
+                </DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </TextBlock.Style>
+        </TextBlock>
+        <TextBlock Grid.Column="1"
+                   VerticalAlignment="Center"
+                   AutomationProperties.LiveSetting="Polite"
+                   AutomationProperties.Name="{Binding StatusMessage}"
+                   Text="{Binding StatusMessage}"
+                   TextTrimming="CharacterEllipsis"
+                   ToolTip="{Binding StatusMessage}" />
+        <StackPanel Grid.Column="2" Orientation="Horizontal">
+          <TextBlock Margin="0,0,12,0"
+                     VerticalAlignment="Center"
+                     FontWeight="SemiBold"
+                     Text="{x:Static resources:AppStrings.Unsaved}"
+                     Visibility="{Binding IsDirty, Converter={StaticResource BooleanToVisibilityConverter}}" />
+          <ProgressBar Width="90"
+                       Height="5"
+                       Margin="0,0,8,0"
+                       VerticalAlignment="Center"
+                       IsIndeterminate="True"
+                       Visibility="{Binding IsBusy, Converter={StaticResource BooleanToVisibilityConverter}}" />
+          <Button Style="{StaticResource IconButtonStyle}"
+                  Width="28"
+                  Height="28"
+                  Margin="0"
+                  AutomationProperties.Name="{x:Static resources:AppStrings.Cancel}"
+                  Command="{Binding CancelCommand}"
+                  Content="&#xE711;"
+                  ToolTip="{x:Static resources:AppStrings.Cancel}"
+                  Visibility="{Binding IsBusy, Converter={StaticResource BooleanToVisibilityConverter}}" />
+        </StackPanel>
+      </Grid>
+    </Border>
   </Grid>
 </Window>

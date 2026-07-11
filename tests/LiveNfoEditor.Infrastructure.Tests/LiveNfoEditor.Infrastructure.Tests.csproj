@@ -3,9 +3,13 @@
     <OutputType>Exe</OutputType>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
+    <RunSlowTests Condition="'$(RunSlowTests)' == ''">false</RunSlowTests>
+    <VSTestTestCaseFilter Condition="'$(RunSlowTests)' != 'true' and '$(VSTestTestCaseFilter)' == ''">Speed!=Slow</VSTestTestCaseFilter>
   </PropertyGroup>
 
   <ItemGroup>
+    <FrameworkReference Include="Microsoft.WindowsDesktop.App.WPF" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="xunit.runner.visualstudio">
