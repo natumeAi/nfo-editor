@@ -273,6 +273,9 @@
   <data name="ClearDate" xml:space="preserve"><value>清空日期</value></data>
   <data name="ResetDate" xml:space="preserve"><value>恢复加载值</value></data>
   <data name="DisplayTitle" xml:space="preserve"><value>显示标题</value></data>
+  <data name="EpisodePlot" xml:space="preserve"><value>分集简介</value></data>
+  <data name="EpisodeDetails" xml:space="preserve"><value>分集详情</value></data>
+  <data name="NoEpisodes" xml:space="preserve"><value>当前目录没有可编辑的分集。</value></data>
   <data name="SeasonEpisode" xml:space="preserve"><value>季 / 集</value></data>
   <data name="NfoStatus" xml:space="preserve"><value>NFO 状态</value></data>
   <data name="LocateNfo" xml:space="preserve"><value>定位 NFO</value></data>

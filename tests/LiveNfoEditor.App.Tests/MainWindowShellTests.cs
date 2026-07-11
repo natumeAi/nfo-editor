@@ -107,6 +107,11 @@ public sealed class MainWindowShellTests
             DayGroupViewModel dayGroup = Assert.Single(viewModel.DayGroups);
             Assert.True(dayGroup.IsMixed);
             Assert.Single(viewModel.UngroupedEpisodes);
+            Assert.All(
+                GetVisualDescendants(window).OfType<DataGrid>().Where(grid =>
+                    HasAutomationName(grid, dayGroup.Header)
+                    || HasAutomationName(grid, AppStrings.UngroupedEpisodes)),
+                static grid => Assert.False(grid.AutoGenerateColumns));
             Assert.True(viewModel.Poster.HasPreview);
 
             Button loadedOpenButton = FindVisual<Button>(
@@ -187,6 +192,29 @@ public sealed class MainWindowShellTests
             await PumpDispatcherAsync(window);
             window.UpdateLayout();
 
+            DataGrid dayGrid = FindVisual<DataGrid>(
+                window,
+                item => item.DataContext is DayGroupViewModel);
+            dayGrid.SelectedItem = dayGroup.Episodes[1];
+            await PumpDispatcherAsync(window);
+            EpisodeItemViewModel selectedEpisode = Assert.IsType<EpisodeItemViewModel>(
+                viewModel.SelectedEpisode);
+            Assert.Same(dayGroup.Episodes[1], selectedEpisode);
+            const string episodeTitle = "第二段已编辑标题";
+            const string episodePlot = "第二段简介第一行\n第二段简介第二行";
+            SetBoundText(
+                FindVisual<TextBox>(
+                    window,
+                    item => HasAutomationName(item, AppStrings.DisplayTitle)),
+                episodeTitle);
+            SetBoundText(
+                FindVisual<TextBox>(
+                    window,
+                    item => HasAutomationName(item, AppStrings.EpisodePlot)),
+                episodePlot);
+            Assert.Equal(episodeTitle, selectedEpisode.Title);
+            Assert.Equal(episodePlot, selectedEpisode.Plot);
+
             var unifiedDayDate = new DateTime(2026, 7, 10);
             Assert.Null(dayGroup.SelectedDate);
             dayGroup.ClearDateCommand.Execute(null);
@@ -203,6 +231,14 @@ public sealed class MainWindowShellTests
                 episode => Assert.Equal(unifiedDayDate, episode.AiredDate));
 
             var ungroupedDate = new DateTime(2026, 7, 11);
+            EpisodeItemViewModel ungroupedEpisode = Assert.Single(
+                viewModel.UngroupedEpisodes);
+            DataGrid ungroupedGrid = FindVisual<DataGrid>(
+                window,
+                item => HasAutomationName(item, AppStrings.UngroupedEpisodes));
+            ungroupedGrid.SelectedItem = ungroupedEpisode;
+            await PumpDispatcherAsync(window);
+            Assert.Same(ungroupedEpisode, viewModel.SelectedEpisode);
             DatePicker ungroupedPicker = FindVisual<DatePicker>(
                 window,
                 static item => item.DataContext is EpisodeItemViewModel
@@ -210,7 +246,7 @@ public sealed class MainWindowShellTests
             SetBoundDate(ungroupedPicker, ungroupedDate);
             Assert.Equal(
                 ungroupedDate,
-                Assert.Single(viewModel.UngroupedEpisodes).AiredDate);
+                ungroupedEpisode.AiredDate);
 
             Button renumberButton = FindVisual<Button>(
                 window,
@@ -283,6 +319,8 @@ public sealed class MainWindowShellTests
                 fixture,
                 longTitle,
                 longPlot,
+                episodeTitle,
+                episodePlot,
                 DateOnly.FromDateTime(unifiedDayDate),
                 DateOnly.FromDateTime(ungroupedDate));
             Assert.Equal(
@@ -367,6 +405,8 @@ public sealed class MainWindowShellTests
         ArtificialConcertFixture fixture,
         string expectedTitle,
         string expectedPlot,
+        string expectedEpisodeTitle,
+        string expectedEpisodePlot,
         DateOnly expectedDayDate,
         DateOnly expectedUngroupedDate)
     {
@@ -393,6 +433,11 @@ public sealed class MainWindowShellTests
             fixture.DayOnePartTwoNfoPath,
             expectedDayDate,
             expectedEpisodeNumber: 2);
+        XDocument secondEpisode = XDocument.Load(
+            fixture.DayOnePartTwoNfoPath,
+            LoadOptions.PreserveWhitespace);
+        Assert.Equal(expectedEpisodeTitle, secondEpisode.Root?.Element("title")?.Value);
+        Assert.Equal(expectedEpisodePlot, secondEpisode.Root?.Element("plot")?.Value);
         Assert.True(File.Exists(fixture.UngroupedNfoPath));
         AssertEpisodeNfo(
             fixture.UngroupedNfoPath,

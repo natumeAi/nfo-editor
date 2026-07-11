@@ -20,6 +20,11 @@ public interface IConcertWorkspaceService
         Guid episodeId,
         string title);
 
+    void SetEpisodePlot(
+        ConcertWorkspace workspace,
+        Guid episodeId,
+        string? plot);
+
     void SetDayAiredDate(
         ConcertWorkspace workspace,
         Guid dayGroupId,

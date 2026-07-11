@@ -32,6 +32,8 @@ public sealed class EpisodeMetadata
 
     public int? EpisodeNumber { get; set; }
 
+    public string? Plot { get; set; }
+
     public DateOnly? AiredDate { get; private set; }
 
     public void SetUngroupedAiredDate(DateOnly? airedDate)

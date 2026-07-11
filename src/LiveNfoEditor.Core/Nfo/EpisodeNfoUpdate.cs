@@ -6,7 +6,8 @@ public sealed class EpisodeNfoUpdate
         NfoFieldEdit<string> title,
         NfoFieldEdit<DateOnly> airedDate,
         NfoFieldEdit<int> seasonNumber,
-        NfoFieldEdit<int> episodeNumber)
+        NfoFieldEdit<int> episodeNumber,
+        NfoFieldEdit<string>? plot = null)
     {
         ArgumentNullException.ThrowIfNull(title);
         ArgumentNullException.ThrowIfNull(airedDate);
@@ -17,6 +18,7 @@ public sealed class EpisodeNfoUpdate
         AiredDate = airedDate;
         SeasonNumber = seasonNumber;
         EpisodeNumber = episodeNumber;
+        Plot = plot ?? NfoFieldEdit.Unchanged<string>();
     }
 
     public NfoFieldEdit<string> Title { get; }
@@ -26,4 +28,6 @@ public sealed class EpisodeNfoUpdate
     public NfoFieldEdit<int> SeasonNumber { get; }
 
     public NfoFieldEdit<int> EpisodeNumber { get; }
+
+    public NfoFieldEdit<string> Plot { get; }
 }

@@ -171,6 +171,11 @@ public sealed class MainWindowViewModelTests
             Guid episodeId,
             string title) => throw new NotSupportedException();
 
+        public void SetEpisodePlot(
+            ConcertWorkspace workspace,
+            Guid episodeId,
+            string? plot) => throw new NotSupportedException();
+
         public void SetDayAiredDate(
             ConcertWorkspace workspace,
             Guid dayGroupId,

@@ -62,7 +62,8 @@ public sealed class NfoDocumentChangeTests
             "第一日 & Encore",
             new DateOnly(2025, 5, 1),
             1,
-            2);
+            2,
+            "第一行\r\n第二行");
 
         NfoDocumentChangeResult result =
             CreateService().CreateEpisodeCandidate(metadata);
@@ -71,12 +72,13 @@ public sealed class NfoDocumentChangeTests
         XElement root = Assert.IsType<XElement>(ParseCandidate(result).Root);
         Assert.Equal("episodedetails", root.Name.LocalName);
         Assert.Equal(
-            ["title", "aired", "season", "episode"],
+            ["title", "aired", "season", "episode", "plot"],
             root.Elements().Select(static element => element.Name.LocalName));
         Assert.Equal("第一日 & Encore", root.Element("title")?.Value);
         Assert.Equal("2025-05-01", root.Element("aired")?.Value);
         Assert.Equal("1", root.Element("season")?.Value);
         Assert.Equal("2", root.Element("episode")?.Value);
+        Assert.Equal("第一行\n第二行", root.Element("plot")?.Value);
         Assert.EndsWith("\n", DecodeCandidate(result), StringComparison.Ordinal);
     }
 
@@ -204,7 +206,8 @@ public sealed class NfoDocumentChangeTests
             title: NfoFieldEdit.Set("New episode"),
             airedDate: NfoFieldEdit.Set(new DateOnly(2025, 5, 1)),
             seasonNumber: NfoFieldEdit.Set(3),
-            episodeNumber: NfoFieldEdit.Set(7));
+            episodeNumber: NfoFieldEdit.Set(7),
+            plot: NfoFieldEdit.Set("New plot"));
 
         NfoDocumentChangeResult result =
             await CreateService(fileSystem).CreateEpisodeUpdateCandidateAsync(
@@ -218,6 +221,7 @@ public sealed class NfoDocumentChangeTests
         Assert.Equal("2025-05-01", root.Element("aired")?.Value);
         Assert.Equal("3", root.Element("season")?.Value);
         Assert.Equal("7", root.Element("episode")?.Value);
+        Assert.Equal("New plot", root.Element("plot")?.Value);
         Assert.Equal("keep", root.Element("credits")?.Value);
     }
 
@@ -313,6 +317,39 @@ public sealed class NfoDocumentChangeTests
         XElement root = Assert.IsType<XElement>(ParseCandidate(result).Root);
         Assert.Empty(root.Elements("aired"));
         AssertDuplicateWarning(Assert.Single(result.Warnings), "aired", 2);
+    }
+
+    [Fact]
+    public async Task EpisodePlotUpdatePreservesUnknownContentAndClearingRemovesDuplicates()
+    {
+        const string xml =
+            "<episodedetails source=\"fixture\"><title>Episode</title>" +
+            "<season>1</season><episode>2</episode><custom>keep</custom>" +
+            "<plot first=\"true\">First</plot><plot>Second</plot></episodedetails>";
+        var fileSystem = new RecordingNfoFileSystem { Bytes = Encoding.UTF8.GetBytes(xml) };
+
+        NfoDocumentChangeResult updated =
+            await CreateService(fileSystem).CreateEpisodeUpdateCandidateAsync(
+                @"X:\Concert\episode.nfo",
+                CreateEpisodeUpdate(plot: NfoFieldEdit.Set("Updated")),
+                TestContext.Current.CancellationToken);
+
+        XElement updatedRoot = Assert.IsType<XElement>(ParseCandidate(updated).Root);
+        Assert.Equal(["Updated", "Second"], updatedRoot.Elements("plot").Select(static item => item.Value));
+        Assert.Equal("true", updatedRoot.Elements("plot").First().Attribute("first")?.Value);
+        Assert.Equal("keep", updatedRoot.Element("custom")?.Value);
+        AssertDuplicateWarning(Assert.Single(updated.Warnings), "plot", 2);
+
+        NfoDocumentChangeResult cleared =
+            await CreateService(fileSystem).CreateEpisodeUpdateCandidateAsync(
+                @"X:\Concert\episode.nfo",
+                CreateEpisodeUpdate(plot: NfoFieldEdit.Clear<string>()),
+                TestContext.Current.CancellationToken);
+
+        XElement clearedRoot = Assert.IsType<XElement>(ParseCandidate(cleared).Root);
+        Assert.Empty(clearedRoot.Elements("plot"));
+        Assert.Equal("keep", clearedRoot.Element("custom")?.Value);
+        AssertDuplicateWarning(Assert.Single(cleared.Warnings), "plot", 2);
     }
 
     [Fact]
@@ -738,13 +775,15 @@ public sealed class NfoDocumentChangeTests
         NfoFieldEdit<string>? title = null,
         NfoFieldEdit<DateOnly>? airedDate = null,
         NfoFieldEdit<int>? seasonNumber = null,
-        NfoFieldEdit<int>? episodeNumber = null)
+        NfoFieldEdit<int>? episodeNumber = null,
+        NfoFieldEdit<string>? plot = null)
     {
         return new EpisodeNfoUpdate(
             title ?? NfoFieldEdit.Unchanged<string>(),
             airedDate ?? NfoFieldEdit.Unchanged<DateOnly>(),
             seasonNumber ?? NfoFieldEdit.Unchanged<int>(),
-            episodeNumber ?? NfoFieldEdit.Unchanged<int>());
+            episodeNumber ?? NfoFieldEdit.Unchanged<int>(),
+            plot ?? NfoFieldEdit.Unchanged<string>());
     }
 
     private static void AssertSuccess(

@@ -18,7 +18,7 @@
 ## 仓库基线
 
 - 开发分支：`dev`，跟踪 `origin/dev`；本快照必须在新对话中用 Git 重新核对。
-- 2026-07-11 实际核对：`dev` 与 `origin/dev` 均为 `c05ca58 feat: complete wpf user interface`，本地与远程没有领先或落后提交。
+- 2026-07-11 实际核对：当前分支为 `dev`，基线为 `764e49f docs: cancel stage 6 remote validation scope`；本轮分集简介编辑工作尚未提交。
 - `main` 与 `origin/main` 于 2026-07-11 实际核对均为 `fd938e4 build: scaffold Live NFO Editor solution`，不得修改、提交或 push `main`。
 - 阶段 3 的最终提交为 `c2accbf feat: complete safe nfo saving`；阶段 4A、4B、4C、4D、4E 的完成提交依次为 `20a5fa3`、`4cddad8`、`4d049a7`、`9bc49ad`、`5fdeaed`。
 - 阶段 3、阶段 4A 至 4E 和阶段 5 均已完成；详细清单、测试验收、验证记录、明确未做和仍未验证边界已归档到 [docs/spec/roadmap.md](docs/spec/roadmap.md)。
@@ -29,16 +29,18 @@
 
 - 阶段 5 最终候选依次完成原样 locked restore、`dotnet format --verify-no-changes`、Release x64 build 和 `RunSlowTests=true` 全量测试。
 - 受限环境中的首次原样 restore 因 NuGet 漏洞数据源不可达触发 `NU1900`；沙箱外使用完全相同命令重试后成功，未使用离线或禁用审计兜底，也未修改 `NuGet.Config`、集中包版本或既有锁文件。
-- Release x64 构建为 0 警告、0 错误；Core 352 项 Unit、Infrastructure 554 项、App 60 项全部通过。
-- 全解决方案 966 项通过，0 失败、0 跳过；Unit 810 项、Integration 155 项、EndToEnd 1 项。默认开发运行排除唯一 `Speed=Slow` 日志并发测试，共运行 965 项。
+- Release x64 构建为 0 警告、0 错误；Core 353 项 Unit、Infrastructure 554 项、App 60 项全部通过。
+- 全解决方案 967 项通过，0 失败、0 跳过；默认开发运行排除唯一 `Speed=Slow` 日志并发测试，共运行 966 项。新增分集简介读取、新建、更新、清空、重复字段保留、工作区基线及 WPF 选择编辑保存重载覆盖。
 - 唯一 EndToEnd 实际创建并驱动完整 WPF 主窗口；本机在单显示器、150% DPI、浅色系统外观下目视检查 `1120x760` DIP 与最小 `760x480` DIP 窗口。完整证据与准确限制见路线图阶段 5 记录。
 
 ## 当前状态与下一步边界
 
+- 主窗口已移除独立的“问题”展示栏；问题收集、保存阻止和底部状态反馈逻辑保持不变。
+- 分集页采用上方单选浏览、下方详情编辑布局；每个分集支持可选多行简介，映射到 `episodedetails/plot`，并继续要求用户显式保存。
 - 用户只要求在本地目录中读取、编辑并安全保存 NFO；阶段 5 已交付该核心目标。
 - 阶段 6 在开始前即被用户取消，不视为已完成，也不再构成 v0.1.0 或发布门槛。既有通用路径、文件错误、冲突检测和安全写入边界继续保护本地 NFO，但不代表 NAS/Emby 兼容声明。
 - 阶段 7“打包、文档与 v0.1.0”只是下一候选阶段，尚未开始，仍需用户明确指示。
-- 不修改、提交或 push `main`；不创建标签、GitHub Release 或发布产物。
+- 本轮用户已明确授权提交并推送 `dev`，随后将其合并并推送 `main`；不创建标签或 GitHub Release。
 
 ## 仍未验证
 

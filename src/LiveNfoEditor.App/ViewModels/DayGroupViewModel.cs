@@ -14,7 +14,9 @@ public sealed class DayGroupViewModel : ObservableObject
     private readonly MainWindowViewModel owner;
     private readonly WorkspaceDayGroup group;
     private bool isRefreshing;
+    private bool isSynchronizingSelection;
     private DateTime? selectedDate;
+    private EpisodeItemViewModel? selectedEpisode;
 
     internal DayGroupViewModel(
         MainWindowViewModel owner,
@@ -41,6 +43,18 @@ public sealed class DayGroupViewModel : ObservableObject
         group.DayNumber);
 
     public IReadOnlyList<EpisodeItemViewModel> Episodes { get; }
+
+    public EpisodeItemViewModel? SelectedEpisode
+    {
+        get => selectedEpisode;
+        set
+        {
+            if (SetProperty(ref selectedEpisode, value) && !isSynchronizingSelection)
+            {
+                owner.SelectEpisode(value);
+            }
+        }
+    }
 
     public DateTime? SelectedDate
     {
@@ -92,6 +106,21 @@ public sealed class DayGroupViewModel : ObservableObject
 
         ClearDateCommand.NotifyCanExecuteChanged();
         ResetDateCommand.NotifyCanExecuteChanged();
+    }
+
+    internal void SynchronizeSelection(EpisodeItemViewModel? episode)
+    {
+        isSynchronizingSelection = true;
+        try
+        {
+            SelectedEpisode = episode is not null && Episodes.Contains(episode)
+                ? episode
+                : null;
+        }
+        finally
+        {
+            isSynchronizingSelection = false;
+        }
     }
 
     private void ResetDate()
