@@ -18,7 +18,7 @@
 ## 仓库基线
 
 - 开发分支：`dev`，跟踪 `origin/dev`；本快照必须在新对话中用 Git 重新核对。
-- 2026-07-11 实际核对：当前分支为 `dev`，基线为 `764e49f docs: cancel stage 6 remote validation scope`；本轮分集简介编辑工作尚未提交。
+- 2026-07-11 实际核对：当前分支为 `dev`，分集简介编辑实现已完成并提交；远程分支状态以 Git 实际核对为准。
 - `main` 与 `origin/main` 于 2026-07-11 实际核对均为 `fd938e4 build: scaffold Live NFO Editor solution`，不得修改、提交或 push `main`。
 - 阶段 3 的最终提交为 `c2accbf feat: complete safe nfo saving`；阶段 4A、4B、4C、4D、4E 的完成提交依次为 `20a5fa3`、`4cddad8`、`4d049a7`、`9bc49ad`、`5fdeaed`。
 - 阶段 3、阶段 4A 至 4E 和阶段 5 均已完成；详细清单、测试验收、验证记录、明确未做和仍未验证边界已归档到 [docs/spec/roadmap.md](docs/spec/roadmap.md)。
