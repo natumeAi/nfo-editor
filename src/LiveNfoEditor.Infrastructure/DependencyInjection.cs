@@ -1,9 +1,12 @@
 using LiveNfoEditor.Core.Images;
 using LiveNfoEditor.Core.Nfo;
+using LiveNfoEditor.Core.Numbering;
 using LiveNfoEditor.Core.Parsing;
 using LiveNfoEditor.Core.Portability;
 using LiveNfoEditor.Core.Saving;
 using LiveNfoEditor.Core.Scanning;
+using LiveNfoEditor.Core.Validation;
+using LiveNfoEditor.Core.Workspace;
 using LiveNfoEditor.Infrastructure.FileSystem;
 using LiveNfoEditor.Infrastructure.Images;
 using LiveNfoEditor.Infrastructure.Nfo;
@@ -19,6 +22,8 @@ public static class DependencyInjection
         ArgumentNullException.ThrowIfNull(services);
 
         services.AddSingleton<IFilenameParser, EpisodeFilenameParser>();
+        services.AddSingleton<IEpisodeNumberingService, EpisodeNumberingService>();
+        services.AddSingleton<IMetadataValidationService, MetadataValidationService>();
         services.AddSingleton<IConcertFolderFileSystem, SystemConcertFolderFileSystem>();
         services.AddSingleton<IConcertFolderScanner, ConcertFolderScanner>();
         services.AddSingleton<IImageAssetService, ImageAssetService>();
@@ -42,6 +47,7 @@ public static class DependencyInjection
         services.AddSingleton<INfoSaveOrchestrator, NfoSaveOrchestrator>();
         services.AddSingleton<IConcertSavePlanService, ConcertSavePlanService>();
         services.AddSingleton<IConcertSaveOrchestrator, ConcertSaveOrchestrator>();
+        services.AddSingleton<IConcertWorkspaceService, ConcertWorkspaceService>();
         services.AddSingleton<IApplicationPathProvider, ApplicationPathProvider>();
         services.AddSingleton<ILogPathRedactor, LogPathRedactor>();
         services.AddSingleton<IAppLogService, RollingAppLogService>();

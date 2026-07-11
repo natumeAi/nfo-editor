@@ -1,9 +1,12 @@
 using LiveNfoEditor.Core.Images;
 using LiveNfoEditor.Core.Nfo;
+using LiveNfoEditor.Core.Numbering;
 using LiveNfoEditor.Core.Parsing;
 using LiveNfoEditor.Core.Portability;
 using LiveNfoEditor.Core.Saving;
 using LiveNfoEditor.Core.Scanning;
+using LiveNfoEditor.Core.Validation;
+using LiveNfoEditor.Core.Workspace;
 using LiveNfoEditor.Infrastructure;
 using LiveNfoEditor.Infrastructure.FileSystem;
 using LiveNfoEditor.Infrastructure.Images;
@@ -45,6 +48,8 @@ public sealed class DependencyInjectionTests
         services.AddLiveNfoEditorInfrastructure();
 
         AssertService<IFilenameParser, EpisodeFilenameParser>(services);
+        AssertService<IEpisodeNumberingService, EpisodeNumberingService>(services);
+        AssertService<IMetadataValidationService, MetadataValidationService>(services);
         AssertService<IConcertFolderFileSystem, SystemConcertFolderFileSystem>(services);
         AssertService<IConcertFolderScanner, ConcertFolderScanner>(services);
         AssertService<IImageAssetService, ImageAssetService>(services);
@@ -68,6 +73,7 @@ public sealed class DependencyInjectionTests
         AssertService<INfoSaveOrchestrator, NfoSaveOrchestrator>(services);
         AssertService<IConcertSavePlanService, ConcertSavePlanService>(services);
         AssertService<IConcertSaveOrchestrator, ConcertSaveOrchestrator>(services);
+        AssertService<IConcertWorkspaceService, ConcertWorkspaceService>(services);
         AssertService<IApplicationPathProvider, ApplicationPathProvider>(services);
         AssertService<ILogPathRedactor, LogPathRedactor>(services);
         AssertService<IAppLogService, RollingAppLogService>(services);
@@ -77,7 +83,7 @@ public sealed class DependencyInjectionTests
             IRecentConcertDirectoryService,
             RecentConcertDirectoryService>(services);
         AssertService<IWindowPlacementNormalizer, WindowPlacementNormalizer>(services);
-        Assert.Equal(31, services.Count);
+        Assert.Equal(34, services.Count);
     }
 
     [Fact]
@@ -124,6 +130,8 @@ public sealed class DependencyInjectionTests
             provider.GetRequiredService<IConcertSavePlanService>());
         Assert.IsType<ConcertSaveOrchestrator>(
             provider.GetRequiredService<IConcertSaveOrchestrator>());
+        Assert.IsType<ConcertWorkspaceService>(
+            provider.GetRequiredService<IConcertWorkspaceService>());
         Assert.IsType<ApplicationPathProvider>(
             provider.GetRequiredService<IApplicationPathProvider>());
         Assert.IsType<LogPathRedactor>(

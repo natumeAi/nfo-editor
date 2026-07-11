@@ -1,0 +1,58 @@
+<Window x:Class="LiveNfoEditor.App.Dialogs.RenumberPreviewDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:resources="clr-namespace:LiveNfoEditor.App.Resources"
+        Title="{x:Static resources:AppStrings.RenumberPreviewTitle}"
+        Width="720"
+        Height="480"
+        MinWidth="560"
+        MinHeight="360"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False">
+  <Grid Margin="16">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+
+    <TextBlock Margin="0,0,0,12"
+               Text="{x:Static resources:AppStrings.RenumberPreviewMessage}"
+               TextWrapping="Wrap" />
+
+    <DataGrid Grid.Row="1"
+              AutomationProperties.Name="{x:Static resources:AppStrings.RenumberPreviewTitle}"
+              AutoGenerateColumns="False"
+              CanUserAddRows="False"
+              CanUserDeleteRows="False"
+              CanUserReorderColumns="False"
+              IsReadOnly="True"
+              ItemsSource="{Binding}">
+      <DataGrid.Columns>
+        <DataGridTextColumn Width="*"
+                            Header="{x:Static resources:AppStrings.VideoFileName}"
+                            Binding="{Binding FileName}" />
+        <DataGridTextColumn Width="120"
+                            Header="{x:Static resources:AppStrings.CurrentNumber}"
+                            Binding="{Binding CurrentNumber}" />
+        <DataGridTextColumn Width="120"
+                            Header="{x:Static resources:AppStrings.ProposedNumber}"
+                            Binding="{Binding ProposedNumber}" />
+      </DataGrid.Columns>
+    </DataGrid>
+
+    <StackPanel Grid.Row="2"
+                Margin="0,12,0,0"
+                HorizontalAlignment="Right"
+                Orientation="Horizontal">
+      <Button MinWidth="88"
+              Margin="0,0,8,0"
+              Click="Cancel_Click"
+              Content="{x:Static resources:AppStrings.Cancel}" />
+      <Button MinWidth="88"
+              Click="Confirm_Click"
+              Content="{x:Static resources:AppStrings.Confirm}"
+              IsDefault="True" />
+    </StackPanel>
+  </Grid>
+</Window>

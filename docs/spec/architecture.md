@@ -14,13 +14,14 @@
 - 运行时标识：`win-x64`。
 - UI 架构：MVVM。
 - MVVM 库：`CommunityToolkit.Mvvm`。
-- Windows/Fluent 控件和主题：优先评估 `Wpf.Ui`；采用前必须锁定兼容 .NET 10 的版本并核对许可证。
+- Windows 控件和主题：阶段 5 使用 .NET 10 WPF 原生 `ThemeMode="System"`、系统颜色资源和原生对话框；原生能力已经覆盖首版需求，未采用 `Wpf.Ui`，因此没有增加对应依赖或许可证负担。
 - XML：`System.Xml.Linq.XDocument` 配合安全的 `XmlReaderSettings`。
 - 设置序列化：`System.Text.Json`。
 - 依赖注入：`Microsoft.Extensions.DependencyInjection`。
 - 日志抽象：`Microsoft.Extensions.Logging`，配合轻量滚动文件 Provider。
-- 图片：WPF/WIC 的 JPG、PNG 解码与降采样；不为首版引入图片转码库。
-- 测试：xUnit，优先使用框架自带断言，避免不必要的测试依赖。
+- 图片：Infrastructure 使用 WIC 完成 JPG、PNG 解码与降采样；App 只把 WPF-free BGRA32 快照转换为冻结的 `BitmapSource`，不为首版引入图片转码库。
+- 测试：xUnit v3，优先使用框架自带断言，避免不必要的测试依赖。
+- 应用组合：直接使用 `Microsoft.Extensions.DependencyInjection` 建立并验证组合根，不引入 Generic Host 或 Host fixture。
 - 发布封装：固定目录结构的便携版 ZIP，不使用安装器。
 - CI/CD：GitHub Actions。
 - 许可证：MIT。
@@ -47,17 +48,21 @@
 LiveNfoEditor/
 ├─ src/
 │  ├─ LiveNfoEditor.App/
+│  │  ├─ Behaviors/
 │  │  ├─ Views/
 │  │  ├─ ViewModels/
 │  │  ├─ Dialogs/
+│  │  ├─ Lifecycle/
 │  │  ├─ Resources/
+│  │  ├─ SystemIntegration/
 │  │  └─ App.xaml
 │  ├─ LiveNfoEditor.Core/
 │  │  ├─ Models/
 │  │  ├─ Parsing/
 │  │  ├─ Numbering/
 │  │  ├─ Validation/
-│  │  └─ Services/
+│  │  ├─ Services/
+│  │  └─ Workspace/
 │  └─ LiveNfoEditor.Infrastructure/
 │     ├─ FileSystem/
 │     ├─ Nfo/
@@ -65,6 +70,7 @@ LiveNfoEditor/
 │     ├─ Settings/
 │     └─ Logging/
 ├─ tests/
+│  ├─ LiveNfoEditor.App.Tests/
 │  ├─ LiveNfoEditor.Core.Tests/
 │  └─ LiveNfoEditor.Infrastructure.Tests/
 ├─ docs/

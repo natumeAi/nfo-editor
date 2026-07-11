@@ -3,6 +3,7 @@
     <OutputType>WinExe</OutputType>
     <UseWPF>true</UseWPF>
     <NeutralLanguage>zh-CN</NeutralLanguage>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
 
   <ItemGroup>
@@ -13,5 +14,9 @@
   <ItemGroup>
     <ProjectReference Include="..\LiveNfoEditor.Core\LiveNfoEditor.Core.csproj" />
     <ProjectReference Include="..\LiveNfoEditor.Infrastructure\LiveNfoEditor.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="LiveNfoEditor.App.Tests" />
   </ItemGroup>
 </Project>
