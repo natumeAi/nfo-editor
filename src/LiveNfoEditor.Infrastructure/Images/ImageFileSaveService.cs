@@ -9,19 +9,19 @@ public sealed class ImageFileSaveService : IImageFileSaveService
     private static readonly ConcurrentDictionary<string, SemaphoreSlim> PurposeLocks =
         new(StringComparer.OrdinalIgnoreCase);
 
-    private readonly IImageAssetService imageAssetService;
+    private readonly IImageSaveRequestValidator requestValidator;
     private readonly IImageFileConflictDetector conflictDetector;
     private readonly IImageFileWriteOperations fileWriteOperations;
 
     public ImageFileSaveService(
-        IImageAssetService imageAssetService,
+        IImageSaveRequestValidator requestValidator,
         IImageFileConflictDetector conflictDetector,
         IImageFileWriteOperations fileWriteOperations)
     {
-        ArgumentNullException.ThrowIfNull(imageAssetService);
+        ArgumentNullException.ThrowIfNull(requestValidator);
         ArgumentNullException.ThrowIfNull(conflictDetector);
         ArgumentNullException.ThrowIfNull(fileWriteOperations);
-        this.imageAssetService = imageAssetService;
+        this.requestValidator = requestValidator;
         this.conflictDetector = conflictDetector;
         this.fileWriteOperations = fileWriteOperations;
     }
@@ -36,6 +36,17 @@ public sealed class ImageFileSaveService : IImageFileSaveService
             return ImageSaveResult.Create(ImageSaveStatus.Canceled);
         }
 
+        ImageSavePreflightResult preflight = await requestValidator.ValidateAsync(
+            request,
+            cancellationToken).ConfigureAwait(false);
+        ImageSaveStatus? preflightFailure = GetFailureStatus(preflight);
+        if (preflightFailure is not null)
+        {
+            return ImageSaveResult.Create(
+                preflightFailure.Value,
+                request.Purpose);
+        }
+
         if (!ImageSavePathValidator.TryNormalize(
             request,
             out string normalizedRoot,
@@ -45,19 +56,6 @@ public sealed class ImageFileSaveService : IImageFileSaveService
             return ImageSaveResult.Create(
                 ImageSaveStatus.InvalidRequest,
                 Enum.IsDefined(request.Purpose) ? request.Purpose : null);
-        }
-
-        if (request.Operation == ImageSaveOperation.Replace)
-        {
-            ImageSaveResult? sourceFailure = await ValidateSourceAsync(
-                request,
-                normalizedRoot,
-                sourceFilePath!,
-                cancellationToken).ConfigureAwait(false);
-            if (sourceFailure is not null)
-            {
-                return sourceFailure;
-            }
         }
 
         string lockKey = string.Concat(
@@ -238,13 +236,14 @@ public sealed class ImageFileSaveService : IImageFileSaveService
                 temporaryFilePath).ConfigureAwait(false);
         }
 
-        ImageSaveStatus? copiedContentFailure =
-            await ValidateReplacementContentAsync(
+        ImageSavePreflightResult copiedContentPreflight =
+            await requestValidator.ValidateContentAsync(
                 request,
-                normalizedRoot,
                 temporaryFilePath,
                 ImageSourceKind.ApplicationTemporaryCopy,
                 cancellationToken).ConfigureAwait(false);
+        ImageSaveStatus? copiedContentFailure = GetFailureStatus(
+            copiedContentPreflight);
         if (copiedContentFailure is not null)
         {
             return await CreateFailureWithCleanupAsync(
@@ -512,79 +511,18 @@ public sealed class ImageFileSaveService : IImageFileSaveService
         };
     }
 
-    private async Task<ImageSaveResult?> ValidateSourceAsync(
-        ImageSaveRequest request,
-        string normalizedRoot,
-        string sourceFilePath,
-        CancellationToken cancellationToken)
+    private static ImageSaveStatus? GetFailureStatus(
+        ImageSavePreflightResult preflight)
     {
-        ImageSaveStatus? failureStatus = await ValidateReplacementContentAsync(
-            request,
-            normalizedRoot,
-            sourceFilePath,
-            ImageSourceKind.ExplicitUserSelection,
-            cancellationToken).ConfigureAwait(false);
-        return failureStatus is null
-            ? null
-            : ImageSaveResult.Create(
-                failureStatus.Value,
-                request.Purpose);
-    }
-
-    private async Task<ImageSaveStatus?> ValidateReplacementContentAsync(
-        ImageSaveRequest request,
-        string normalizedRoot,
-        string imageFilePath,
-        ImageSourceKind sourceKind,
-        CancellationToken cancellationToken)
-    {
-        ImageInspectionResult inspection;
-        try
+        return preflight.Status switch
         {
-            inspection = await imageAssetService.InspectAsync(
-                new ImageReadRequest(
-                    normalizedRoot,
-                    imageFilePath,
-                    request.Purpose,
-                    sourceKind),
-                cancellationToken).ConfigureAwait(false);
-        }
-        catch (OperationCanceledException)
-        {
-            return ImageSaveStatus.Canceled;
-        }
-        catch (Exception exception) when (
-            ImageFileExceptionClassifier.IsExpected(exception))
-        {
-            return ImageSaveStatus.AccessFailed;
-        }
-
-        if (inspection.Status == ImageInspectionStatus.Canceled)
-        {
-            return ImageSaveStatus.Canceled;
-        }
-
-        if (!inspection.IsSuccess)
-        {
-            bool accessFailure = inspection.Status is
-                ImageInspectionStatus.FileNotFound or
-                ImageInspectionStatus.AccessDenied or
-                ImageInspectionStatus.FileLocked or
-                ImageInspectionStatus.AccessFailed;
-            return accessFailure
-                ? ImageSaveStatus.AccessFailed
-                : ImageSaveStatus.InvalidRequest;
-        }
-
-        ImageInspectionResult planned = request.ReplacementSource!.Inspection;
-        return inspection.Purpose == planned.Purpose
-            && inspection.ActualFormat == planned.ActualFormat
-            && string.Equals(
-                inspection.CanonicalFileName,
-                planned.CanonicalFileName,
-                StringComparison.Ordinal)
-            ? null
-            : ImageSaveStatus.InvalidRequest;
+            ImageSavePreflightStatus.Valid => null,
+            ImageSavePreflightStatus.InvalidRequest =>
+                ImageSaveStatus.InvalidRequest,
+            ImageSavePreflightStatus.AccessFailed => ImageSaveStatus.AccessFailed,
+            ImageSavePreflightStatus.Canceled => ImageSaveStatus.Canceled,
+            _ => throw new ArgumentOutOfRangeException(nameof(preflight)),
+        };
     }
 
     private static ImageSaveResult CreateConflictResult(

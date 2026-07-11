@@ -504,8 +504,10 @@ public sealed class ImageFileSaveServiceBoundaryTests
         StubWriteOperations operations,
         IImageAssetService? imageAssetService = null)
     {
+        IImageAssetService effectiveAssetService =
+            imageAssetService ?? new StubImageAssetService();
         return new ImageFileSaveService(
-            imageAssetService ?? new StubImageAssetService(),
+            new ImageSaveRequestValidator(effectiveAssetService),
             detector,
             operations);
     }

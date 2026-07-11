@@ -550,8 +550,9 @@ public sealed class ImageFileSaveServiceIntegrationTests
     private static ImageFileSaveService CreateService()
     {
         var readOperations = new SystemImageFileReadOperations();
+        var imageAssetService = new ImageAssetService();
         return new ImageFileSaveService(
-            new ImageAssetService(),
+            new ImageSaveRequestValidator(imageAssetService),
             new ImageFileConflictDetector(readOperations),
             new SystemImageFileWriteOperations());
     }

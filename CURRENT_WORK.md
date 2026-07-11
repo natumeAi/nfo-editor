@@ -1,105 +1,101 @@
 # Live NFO Editor 当前工作交接
 
 > 更新日期：2026-07-11
-> 当前活动阶段：阶段 4D，设置与窗口状态
+> 当前活动阶段：阶段 5，WPF 用户界面（仅完成阶段切换，尚未开始实现）
 > 规格入口：[PROJECT_SPEC.md](PROJECT_SPEC.md)
 
 本文件只维护会频繁变化的工作状态、当前阶段清单和下一步边界。永久产品规则属于 `PROJECT_SPEC.md` 路由到的主题规范；继续开发前仍必须实际检查 Git 和工具链，不能只依赖这里的快照。
 
 ## 必读文件
 
-开始阶段 4D 前按顺序完整读取：
+开始阶段 5 实现前按顺序完整读取：
 
 1. [PROJECT_SPEC.md](PROJECT_SPEC.md)
 2. 本文件
-3. [docs/spec/roadmap.md](docs/spec/roadmap.md)
-4. [docs/spec/images-portability.md](docs/spec/images-portability.md)
-5. [docs/spec/filesystem-nas.md](docs/spec/filesystem-nas.md)
-6. [docs/spec/engineering.md](docs/spec/engineering.md)
-7. [docs/spec/testing.md](docs/spec/testing.md)
+3. [docs/spec/product.md](docs/spec/product.md)
+4. [docs/spec/domain.md](docs/spec/domain.md)
+5. [docs/spec/nfo.md](docs/spec/nfo.md)
+6. [docs/spec/images-portability.md](docs/spec/images-portability.md)
+7. [docs/spec/ui.md](docs/spec/ui.md)
+8. [docs/spec/architecture.md](docs/spec/architecture.md)
+9. [docs/spec/engineering.md](docs/spec/engineering.md)
+10. [docs/spec/testing.md](docs/spec/testing.md)
 
-阶段 4D 不需要加载 NFO、领域、UI、架构或发布模块。任务如果明确跨越边界，再按 `PROJECT_SPEC.md` 的路由表补读对应权威模块。
+只有阶段 5 的实际实现需要改变文件系统/NAS、发布或其他既有语义时，才按 `PROJECT_SPEC.md` 路由补读对应权威模块；不得为了界面接入复制或改写 Core/Infrastructure 已有业务规则。
 
 ## 仓库基线
 
-- 开发分支：`dev`，跟踪 `origin/dev`。
-- 待核对最新提交：`4d049a7 feat: complete portable paths and privacy logging`；具体哈希以实际 `git log` 为准。
-- 待核对远程快照：`origin/dev` 为 `685825d docs: plan stage 4 infrastructure`，本地 `dev` 领先 3 个提交；新对话必须实际核对，不得擅自 push。
-- `main` 与 `origin/main` 必须保持在 `fd938e4 build: scaffold Live NFO Editor solution`，不得修改、提交或 push `main`。
-- 阶段 3 的最终提交为 `c2accbf feat: complete safe nfo saving`；阶段 4A、4B、4C 的完成提交依次为 `20a5fa3`、`4cddad8`、`4d049a7`。
-- 阶段 3、4A、4B 和 4C 已完成；阶段 4D 是当前活动阶段，4E 尚未开始。
-- 2026-07-11 阶段切换检查时没有已跟踪文件修改；存在未跟踪的工具私有目录 `.agents/`、`.codex/`，不得修改、清理或提交。
+- 开发分支：`dev`，跟踪 `origin/dev`；本快照必须在新对话中用 Git 重新核对。
+- 2026-07-11 阶段 4E 归档前实际核对：`dev` 为 `9bc49ad feat: complete portable settings and window state`，`origin/dev` 为 `685825d docs: plan stage 4 infrastructure`，本地领先 4 个提交。
+- 本轮已获用户明确授权归档 4E、提交并 push `dev`；阶段 4 完成提交的实际哈希和 push 后远程状态必须以本轮最终 Git 输出及下一对话复核为准，不能在该提交自身中预写哈希。
+- `main` 与 `origin/main` 于 2026-07-11 实际核对均为 `fd938e4 build: scaffold Live NFO Editor solution`，不得修改、提交或 push `main`。
+- 阶段 3 的最终提交为 `c2accbf feat: complete safe nfo saving`；阶段 4A、4B、4C、4D 的完成提交依次为 `20a5fa3`、`4cddad8`、`4d049a7`、`9bc49ad`。
+- 阶段 3 与阶段 4A 至 4E 均已完成；阶段 4 的完整清单、测试验收、验证记录、即时非目标和仍未验证边界已归档到 [docs/spec/roadmap.md](docs/spec/roadmap.md)。阶段 5 尚未开始实现。
+- 阶段 4E 归档前的未提交工作只包含阶段 4E 实现、测试和权威规范更新。工具私有目录 `.agents/`、`.codex/` 被忽略，不得修改、清理或提交。
+- 最近实际核对工具链为 Git 2.54.0.windows.1、.NET SDK 10.0.100、Windows x64；`rg` 不可用，搜索使用 Git 或 PowerShell 的等价只读方式。
 
-## 进入阶段 4D 的验证基线
+## 进入阶段 5 的验证基线
 
-阶段 4C 的完整清单、初次 655 项验证、测试治理后的 730 项验证、NuGet/NU1900 历史和仍未验证边界已归档到 [docs/spec/roadmap.md](docs/spec/roadmap.md)，不得在本阶段改写或合并失败记录。
+阶段 4E 的完整记录已归档到 [docs/spec/roadmap.md](docs/spec/roadmap.md)。阶段 4A 至 4D 的 NuGet/NU1900 历史均按发生顺序原样保留，没有改写、合并或删除失败记录。
 
-- Core 测试基线：280 项，全部为 Unit。
-- Infrastructure 测试基线：450 项，其中 Unit 313 项、Integration 137 项、EndToEnd 0 项。
-- 全解决方案基线：730 项，Unit 593 项、Integration 137 项、EndToEnd 0 项。
-- 默认开发运行通过 `Speed!=Slow` 排除唯一 100 次真实文件并发日志写入慢测，共运行 729 项；阶段验收与 CI 通过 `RunSlowTests=true` 运行全部 730 项。
-- 当前自动化测试没有数据库，不启动完整 WPF 应用或 Explorer；每项可变文件系统测试继续使用独立 GUID 临时根，进程级共享状态继续使用禁用并行的专用 collection 隔离。
+- 阶段 4E 原样 locked restore 直接成功，没有触发新的 `NU1900`，没有使用离线或禁用审计兜底。
+- `dotnet format --verify-no-changes` 通过；Release x64 构建为 0 警告、0 错误。
+- Core 测试基线：326 项，全部为 Unit。
+- Infrastructure 测试基线：554 项，其中 Unit 409 项、Integration 145 项、EndToEnd 0 项。
+- 全解决方案基线：880 项，Unit 735 项、Integration 145 项、EndToEnd 0 项，0 失败、0 跳过。
+- 默认开发运行通过 `Speed!=Slow` 排除唯一 100 次真实文件并发日志写入慢测，共运行 879 项；阶段验收与 CI 通过 `RunSlowTests=true` 运行全部 880 项。
+- 阶段 4 的 DI 容器包含 31 个单例描述符并逐项实际解析。
+- 当前自动化测试没有数据库；阶段 4 验收未启动完整 WPF 应用、真实 Explorer、真实 NAS 或任何真实用户文件。每项可变文件系统测试继续使用独立 GUID 临时根，进程级共享状态继续使用禁用并行的专用 collection 隔离。
 
-## 阶段 4D 最近验证
+## 阶段 5 当前状态
 
-阶段 4D 于 2026-07-11 完成实现、本地验证和测试验收，仍保留为当前活动阶段且未归档：
+阶段 5 仅完成活动阶段切换，尚未实现、验证或勾选任何条目。本轮 4E 归档、提交和 push 不包含阶段 5 生产代码或测试。
 
-- 原样 locked restore 在沙箱内直接成功，所有项目均为最新；没有触发新的 `NU1900`，没有使用离线或禁用审计兜底，也没有修改 `NuGet.Config`、集中包版本或任何 `packages.lock.json`。阶段 4A 至 4C 的 NuGet/NU1900 历史仍在路线图中原样保留。
-- `dotnet format --verify-no-changes`：通过。
-- Release x64 构建：0 警告、0 错误。
-- Core 测试：316 项通过，全部为 Unit。
-- Infrastructure 测试：521 项通过，其中 Unit 379 项、Integration 142 项、EndToEnd 0 项。
-- 全解决方案：837 项通过，0 失败、0 跳过；Unit 合计 695 项、Integration 合计 142 项、EndToEnd 0 项。阶段 4C 的 730 项全量行为覆盖全部保留，阶段 4D 新增 107 项。
-- 默认开发运行继续只排除原有唯一 `Speed=Slow` 日志并发测试，共运行 836 项；阶段验收使用 `RunSlowTests=true` 显式运行全部 837 项。
-- 自动化测试使用人工内存值、可观察替身和逐测试 GUID 临时目录；没有数据库，没有启动完整 WPF 应用、真实显示器枚举或 Explorer，也没有读取任何 `.mkv` / `.strm` 正文。
+## 阶段 5 权威清单
 
-## 阶段 4D 权威清单
+- [ ] 实现主工具栏、目录显示、状态栏和忙碌状态。
+- [ ] 实现节目信息页。
+- [ ] 实现分集信息页、DAY 分组和未分组列表。
+- [ ] 实现图片预览、选择、替换和删除操作。
+- [ ] 实现问题展示、冲突对话框、重建对话框和重新编号预览。
+- [ ] 实现未保存修改保护与快捷键。
+- [ ] 实现 Windows 深浅主题跟随和中文资源。
+- [ ] 完成 DPI、键盘、长文本和窄窗口检查。
 
-- [x] 定义带版本的设置模型，保存最近演唱会目录、窗口位置、尺寸和状态；主题继续跟随 Windows，模型与 JSON 均不持久化主题值。
-- [x] 使用 `System.Text.Json` 和结构化路径 API 加载及安全写入固定的 `Data\settings.json`；设置缺失使用默认值，损坏或不兼容 JSON 恢复默认、产生脱敏警告且不阻止启动。
-- [x] 便携 `Data` 不可写时只使用进程内设置，不向 `%LocalAppData%`、注册表、当前工作目录、系统临时目录或其他持久位置降级；写入失败返回结构化状态并保留当前内存值。
-- [x] 将窗口位置规整为调用方提供的显示器工作区，保证窗口可见且不恢复为最小化；Core/Infrastructure 只处理中立几何数据，实际显示器枚举和 WPF 生命周期接入属于阶段 5。
-- [x] 最近目录不存在或不可访问时不阻止启动，保留当前设置值并返回结构化状态，供后续 UI 提示、重试或重新选择。
-- [x] 注册并测试阶段 4C 的路径、日志服务以及新增设置服务；覆盖默认值、往返、未知字段、版本、损坏 JSON、不可写、窗口越界/显示器变化和并发保存。
+## 阶段 5 测试验收
 
-### 阶段 4D 测试验收
-
-- 设置契约位于 Core，使用不可变或防御性复制的值对象；不引用 WPF、Infrastructure、注册表、环境变量、真实文件系统或 `System.Text.Json` 类型。
-- 设置模型包含明确的当前 schema 版本、可空最近演唱会目录、中立窗口矩形和窗口状态；默认值稳定，不包含主题字段，最小化状态不得作为恢复结果。
-- 设置加载明确区分缺失、已加载、损坏、版本不支持、读取失败和取消；除成功加载外均返回可用的进程内设置，损坏/不兼容内容不得导致未处理异常或阻止启动。
-- JSON 使用 `System.Text.Json` 的明确 DTO 和选项；已知字段往返稳定，未知字段忽略，缺失可选字段使用默认值，无效数值、枚举、类型、根值和尾随内容被结构化拒绝。
-- 设置文件操作使用独立于 NFO、图片、日志和媒体的窄边界，只能处理固定 `Data\settings.json` 及同目录、应用专属的设置临时文件；不得接受调用方任意路径。
-- 安全写入在 `Data` 下以 `CreateNew` 语义创建唯一临时文件，完整写入、异步刷新、落盘刷新并关闭后再提交；目标存在时无备份替换，目标不存在时不覆盖移动，不以删除目标降级，不遗留可确认由本次保存创建的临时文件。
-- 同一进程内的加载与保存通过共享边界串行化；保存先在边界内更新当前内存值，并发保存不会产生截断 JSON、交错写入或文件状态与最后完成的内存状态分离，取消和逐阶段失败有稳定结果。
-- 更新请求先更新进程内设置，再尝试持久化；目录创建、临时创建、写入、刷新、关闭、替换、移动或清理失败均保留最新内存值并返回结构化降级状态，不寻找第二持久位置。
-- 设置损坏、版本不支持或持久化失败通过现有封闭日志契约写入脱敏警告；不得传入 JSON 正文、异常、原始设置路径、最近目录、凭据或任意自由消息。日志失败不能改变设置加载/保存结果。
-- 最近目录状态至少区分未设置、可访问、不存在、不可访问和取消；探测只使用目录边界，不枚举目录、不打开 NFO/图片/媒体，也不读取 `.mkv` / `.strm` 正文。
-- 窗口规整只接收中立矩形、状态和调用方提供的一个或多个工作区；覆盖空工作区、无效数值/尺寸、完全越界、部分可见、负坐标、显示器移除、工作区缩小和最大化恢复，结果保证可见且绝不为最小化。
-- DI 测试覆盖路径、脱敏、日志写入、日志目录、设置文件边界、设置服务、最近目录探测和窗口规整服务的描述符、容器构建和实际解析。
-- 可观察替身证明设置实现不访问 `%LocalAppData%`、注册表、当前工作目录、系统临时目录、网络、NFO/图片正文或任何 `.mkv` / `.strm` 媒体正文。
-- 保留阶段 4C 的 730 项全量行为覆盖；新增测试继续使用 `TestType=Unit` / `Integration` / `EndToEnd` 与独立 `Speed=Slow` 分类，不引入数据库、完整应用启动或真实 Explorer。
+- App 和 WPF 层只负责组合、生命周期、显示器/主题系统边界及 UI 交互；领域、NFO、图片、保存、设置和日志规则继续复用 Core/Infrastructure 服务，不放入 View、ViewModel 或 code-behind。
+- 主窗口覆盖选择或重新打开演唱会目录、加载状态、忙碌/取消、状态栏反馈和可恢复错误；耗时工作不得阻塞 UI 线程，也不得并发触发相互冲突的操作。
+- 节目信息和分集信息编辑准确投影既有会话；DAY 分组、未分组列表、自然顺序、编号冲突、重新编号预览和日期状态不得在 UI 层重新实现。
+- 图片预览、选择、替换、删除和确认流程复用阶段 4A/4B 服务；UI 不持有可变解码对象，不自行判断图片格式、路径或提交安全。
+- 问题、冲突、重建和重新编号对话框只显示结构化结果与允许的建议动作，不展示异常文本、凭据、正文、候选字节或不必要的绝对/NAS 路径。
+- 用户显式保存时调用阶段 4E 统一编排；准确展示全部成功、无需写入、失败、冲突、取消、部分成功和未尝试项，并只允许符合最新批次结果的选择性重试及逐项明确强制覆盖。
+- 未保存修改保护覆盖切换目录、重新加载、关闭窗口和其他会丢弃编辑的导航；不得引入自动保存、自动覆盖或备份。
+- 设置接入覆盖最近目录、窗口位置/尺寸/状态、显示器工作区规整、损坏或不可写降级；不持久化主题，Windows 主题跟随和资源切换不得改变既有设置语义。
+- 键盘导航、焦点顺序、快捷键、中文资源、长文本、窄窗口、缩放和 DPI 行为按 [ui.md](docs/spec/ui.md) 验证；控件文本不得被裁切、重叠或遮挡关键操作。
+- ViewModel 与适配器逻辑使用确定性 Unit 测试；WPF 边界测试保持隔离，不使用真实用户数据、真实 Explorer、数据库或共享可变测试目录。
+- 保留阶段 4 的 880 项全量行为覆盖以及既有 `TestType` / `Speed` 分类；新增测试按风险补齐，不以删除既有覆盖代替阶段 5 验收。
+- 不读取、验证、哈希、记录、修改、移动、删除或重命名任何 `.mkv` / `.strm` 正文。
 
 ## 本阶段明确不做
 
-- 不把设置接入 App、View、ViewModel、`MainWindow`、对话框、code-behind、WPF 生命周期、真实显示器枚举或 Windows 主题事件；这些属于阶段 5。
-- 不持久化主题值、主题覆盖或任何当前未确认的界面偏好；主题继续跟随 Windows。
-- 不实现 NFO 与图片统一保存计划或统一批次编排；这些属于阶段 4E。
-- 不修改 NFO、图片、媒体扫描或保存语义，不访问真实用户 NFO、图片、NAS 目录或媒体正文。
-- 不向 `%LocalAppData%`、注册表、当前工作目录、系统临时目录、Windows Event Log 或其他位置保存设置。
-- 不实际启动 Explorer，不启动完整 WPF 应用，不引入数据库、Host fixture 或共享可变测试目录。
-- 不开始阶段 5、阶段 6、阶段 7、README 隐私声明、`portable.flag` 产物或发布工作。
-- 不创建或记录真实用户设置、真实 NAS/UNC/映射盘路径、凭据、令牌、NFO/STRM 正文或用户图片夹具。
-- 不读取、验证、哈希、记录、修改、移动、删除或重命名 `.mkv` / `.strm` 正文。
-- 不创建提交或 push，除非用户明确要求。
+- 不改变阶段 2 至 4 已确认的领域、NFO/XML、图片、统一保存、设置、日志、路径或文件提交语义；若实际实现确需改变，先补读并更新对应权威模块和测试。
+- 不把业务规则复制到 App、View、ViewModel、对话框或 code-behind，不向界面公开 `XDocument`、候选字节、文件句柄或 WIC 可变对象。
+- 不实现跨文件事务、回滚、自动保存、自动强制覆盖、NFO/图片备份、媒体改名或媒体正文处理。
+- 不开始阶段 6 的真实 NAS/SMB、UNC、映射盘、故障注入或 Emby 人工验收。
+- 不开始阶段 7 的 README 隐私声明、`portable.flag`、self-contained 发布、打包、签名、标签或 GitHub Release。
+- 不引入数据库、WebView、Emby API、云服务、遥测、凭据存储或后台联网。
+- 不创建或记录真实 NAS/UNC/映射盘路径、凭据、令牌、NFO/STRM 正文、用户图片或用户设置夹具。
+- 不修改、提交或 push `main`；后续提交或 push 仍须用户明确授权。
 
 ## 完成与交接规则
 
-阶段 4D 完成后：
+阶段 5 实现与验证完成后：
 
-1. 只勾选本文件中实际完成的 4D 条目，并记录实际测试数与验证结果。
-2. 更新 `images-portability.md`、`filesystem-nas.md`、`engineering.md`、`testing.md` 及其他实际受影响的权威规范。
-3. 不归档 4D，不开始 4E。
-4. 保持真实便携目录、真实用户设置、真实 NAS/SMB、UNC、映射盘、真实多显示器和干净 Windows 环境准确标记为未验证。
+1. 只勾选本文件中实际完成的阶段 5 条目，并记录实际测试数、自动化验证和已执行的人工 UI 检查。
+2. 更新 `ui.md`、`architecture.md`、`engineering.md`、`testing.md` 及其他实际受影响的权威规范。
+3. 未经用户明确要求，不归档阶段 5，不开始阶段 6。
+4. 保持真实用户数据、真实 NAS/SMB、UNC、映射盘、Emby 和干净 Windows/便携发布环境准确标记为未验证，除非实际执行并记录。
 
 最终验证依次运行：
 
@@ -120,11 +116,12 @@ dotnet restore LiveNfoEditor.sln --configfile NuGet.Config --locked-mode --prope
 
 ## 仍未验证
 
-- 真实便携目录中 `Data\settings.json` 的创建、安全替换、并发保存、损坏恢复和应用目录不可写降级提示。
+- 阶段 5 的完整 WPF 工作流、真实 Windows 主题切换、键盘/快捷键、中文资源、长文本、窄窗口和 DPI 行为。
+- 真实便携目录中 `Data\settings.json`、`Data\Logs` 的创建、安全替换、并发行为、轮转、损坏恢复、目录打开和应用目录不可写降级提示。
 - 真实用户设置从旧版本或损坏内容恢复后的体验，以及真实最近演唱会目录的存在、权限和故障状态。
 - 真实 Windows 多显示器、负坐标、DPI 变化、显示器拔插和工作区变化后的窗口恢复行为。
-- 真实 Windows 用户目录、UNC、映射盘和 NAS 路径上的设置、日志与错误脱敏行为。
-- 用户真实 JPG/JPEG/PNG 的内容识别、预览质量、图片替换/删除、安全写入和超大图片边界。
+- 真实 Windows 用户目录、UNC、映射盘和 NAS 路径上的设置、日志与错误脱敏行为，以及真实 Explorer 打开日志目录行为。
+- 用户真实 JPG/JPEG/PNG 的内容识别、预览质量、图片替换/删除、安全写入、超大图片边界及与 NFO 的统一保存/部分成功/重试体验。
 - 用户真实 NFO 和真实 Emby 往返行为，以及真实 STRM 与同名 NFO 的 Emby 关联。
-- 真实 NAS/SMB、UNC、映射盘和故障场景。
+- 真实 NAS/SMB、UNC、映射盘、断线、权限、锁定和外部修改场景。
 - 干净 Windows 10 22H2、Windows 11 x64 和无预装 .NET 的便携发布环境。

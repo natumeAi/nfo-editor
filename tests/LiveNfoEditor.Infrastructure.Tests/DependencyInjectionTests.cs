@@ -52,6 +52,7 @@ public sealed class DependencyInjectionTests
         AssertService<IImageAssetScanner, ImageAssetScanner>(services);
         AssertService<IImageFileConflictDetector, ImageFileConflictDetector>(services);
         AssertService<IImageFileWriteOperations, SystemImageFileWriteOperations>(services);
+        AssertService<IImageSaveRequestValidator, ImageSaveRequestValidator>(services);
         AssertService<IImageFileSaveService, ImageFileSaveService>(services);
         AssertService<IImageSavePlanService, ImageSavePlanService>(services);
         AssertService<INfoFileSystem, SystemNfoFileSystem>(services);
@@ -65,6 +66,8 @@ public sealed class DependencyInjectionTests
         AssertService<INfoSaveProblemMapper, NfoSaveProblemMapper>(services);
         AssertService<INfoSavePlanService, NfoSavePlanService>(services);
         AssertService<INfoSaveOrchestrator, NfoSaveOrchestrator>(services);
+        AssertService<IConcertSavePlanService, ConcertSavePlanService>(services);
+        AssertService<IConcertSaveOrchestrator, ConcertSaveOrchestrator>(services);
         AssertService<IApplicationPathProvider, ApplicationPathProvider>(services);
         AssertService<ILogPathRedactor, LogPathRedactor>(services);
         AssertService<IAppLogService, RollingAppLogService>(services);
@@ -74,7 +77,7 @@ public sealed class DependencyInjectionTests
             IRecentConcertDirectoryService,
             RecentConcertDirectoryService>(services);
         AssertService<IWindowPlacementNormalizer, WindowPlacementNormalizer>(services);
-        Assert.Equal(28, services.Count);
+        Assert.Equal(31, services.Count);
     }
 
     [Fact]
@@ -98,6 +101,8 @@ public sealed class DependencyInjectionTests
             provider.GetRequiredService<IImageAssetScanner>());
         Assert.IsType<ImageFileConflictDetector>(
             provider.GetRequiredService<IImageFileConflictDetector>());
+        Assert.IsType<ImageSaveRequestValidator>(
+            provider.GetRequiredService<IImageSaveRequestValidator>());
         Assert.IsType<ImageFileSaveService>(
             provider.GetRequiredService<IImageFileSaveService>());
         Assert.IsType<ImageSavePlanService>(
@@ -115,6 +120,10 @@ public sealed class DependencyInjectionTests
             provider.GetRequiredService<INfoSavePlanService>());
         Assert.IsType<NfoSaveOrchestrator>(
             provider.GetRequiredService<INfoSaveOrchestrator>());
+        Assert.IsType<ConcertSavePlanService>(
+            provider.GetRequiredService<IConcertSavePlanService>());
+        Assert.IsType<ConcertSaveOrchestrator>(
+            provider.GetRequiredService<IConcertSaveOrchestrator>());
         Assert.IsType<ApplicationPathProvider>(
             provider.GetRequiredService<IApplicationPathProvider>());
         Assert.IsType<LogPathRedactor>(
@@ -129,6 +138,10 @@ public sealed class DependencyInjectionTests
             provider.GetRequiredService<IRecentConcertDirectoryService>());
         Assert.IsType<WindowPlacementNormalizer>(
             provider.GetRequiredService<IWindowPlacementNormalizer>());
+
+        Assert.All(
+            services.Select(static descriptor => descriptor.ServiceType).Distinct(),
+            serviceType => Assert.NotNull(provider.GetRequiredService(serviceType)));
     }
 
     private static void AssertService<TService, TImplementation>(

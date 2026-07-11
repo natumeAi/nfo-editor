@@ -26,6 +26,7 @@ public static class DependencyInjection
         services.AddSingleton<IImageAssetScanner, ImageAssetScanner>();
         services.AddSingleton<IImageFileConflictDetector, ImageFileConflictDetector>();
         services.AddSingleton<IImageFileWriteOperations, SystemImageFileWriteOperations>();
+        services.AddSingleton<IImageSaveRequestValidator, ImageSaveRequestValidator>();
         services.AddSingleton<IImageFileSaveService, ImageFileSaveService>();
         services.AddSingleton<IImageSavePlanService, ImageSavePlanService>();
         services.AddSingleton<INfoFileSystem, SystemNfoFileSystem>();
@@ -39,6 +40,8 @@ public static class DependencyInjection
         services.AddSingleton<INfoSaveProblemMapper, NfoSaveProblemMapper>();
         services.AddSingleton<INfoSavePlanService, NfoSavePlanService>();
         services.AddSingleton<INfoSaveOrchestrator, NfoSaveOrchestrator>();
+        services.AddSingleton<IConcertSavePlanService, ConcertSavePlanService>();
+        services.AddSingleton<IConcertSaveOrchestrator, ConcertSaveOrchestrator>();
         services.AddSingleton<IApplicationPathProvider, ApplicationPathProvider>();
         services.AddSingleton<ILogPathRedactor, LogPathRedactor>();
         services.AddSingleton<IAppLogService, RollingAppLogService>();
