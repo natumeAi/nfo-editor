@@ -3,7 +3,7 @@
 > 文档版本：0.6-draft
 > 整理日期：2026-07-11
 > 目标首版：v0.1.0
-> 当前状态：阶段 4A 至 4E 与阶段 5“WPF 用户界面”均已完成并归档，Release x64 构建与 966 项全量测试通过，默认开发运行排除 1 项慢测共 965 项；当前没有活动实施阶段，阶段 6 尚未开始；真实环境未验证边界以 `CURRENT_WORK.md` 为准
+> 当前状态：阶段 4A 至 4E 与阶段 5“WPF 用户界面”均已完成并归档，Release x64 构建与 966 项全量测试通过，默认开发运行排除 1 项慢测共 965 项；用户已取消阶段 6 的 NAS/Emby 专项验收，当前没有活动实施阶段，阶段 7 尚未开始；剩余边界以 `CURRENT_WORK.md` 为准
 > 目标目录：`G:\AI\codex\nfo-editor`
 
 本文件是 Live NFO Editor 规格体系的单一入口，不再承载全部细节。它与下方路由到的权威主题模块共同组成完整规格。除非用户明确变更，后续设计和实现必须遵守本入口、当前工作交接和任务所涉及的权威模块。
@@ -71,10 +71,11 @@
 - 同基名 `.mkv` / `.strm` 按 Windows 不区分大小写语义竞争同一个 NFO 时，必须产生阻止错误，不合并、不自动选择、不修改媒体文件。
 - NFO 必须使用结构化 XML API；读取时禁止 DTD 和外部实体，普通编辑必须语义保留未知 XML 内容。
 - 保存由用户明确触发；不自动保存，不创建 NFO 或图片备份，并保护未保存修改。
-- NAS 凭据完全交给 Windows；软件不保存用户名、密码、访问令牌或其他凭据。
-- 软件无遥测、崩溃自动上传或后台联网；日志不得包含 NFO/STRM 正文、凭据或未脱敏 NAS 路径。
+- v0.1.0 只承诺本地目录中的 NFO 编辑和保存，不实现或验收 NAS/SMB、UNC、映射盘及 Emby 集成；通用 Windows 路径行为可以保留，但不得宣称远程存储或 Emby 兼容。
+- 软件不保存网络共享用户名、密码、访问令牌或其他凭据。
+- 软件无遥测、崩溃自动上传或后台联网；日志不得包含 NFO/STRM 正文、凭据或不必要的绝对/网络路径。
 - 设置和日志仅持久化到应用目录旁的 `Data\`；不可写时明确降级，不静默改用 `%LocalAppData%` 或注册表。
-- 本地自动化测试不等于真实兼容验证。真实 NFO、STRM/Emby、NAS/SMB、UNC、映射盘和干净 Windows 环境在有记录前一律视为未验证。
+- 本地自动化测试不等于外部产品或远程存储兼容验证。真实用户文件可以保持未使用；STRM/Emby、NAS/SMB、UNC 和映射盘属于明确范围外，不作为完成门槛，也不得宣称兼容。
 - 不得因当前阶段可以预见后续接口而提前实现后续阶段。
 
 ## 4. 权威文档注册表
@@ -105,7 +106,7 @@
 | 阶段 3E：多文件保存编排 | `nfo.md`、`domain.md`、`filesystem-nas.md`、`engineering.md`、`testing.md` |
 | 阶段 4：图片、设置和日志 | `images-portability.md`、`filesystem-nas.md`、`engineering.md`、`testing.md` |
 | 阶段 5：WPF UI | `product.md`、`domain.md`、`nfo.md`、`images-portability.md`、`ui.md`、`architecture.md`、`engineering.md`、`testing.md` |
-| 阶段 6：NAS 稳健性与验收 | `nfo.md`、`filesystem-nas.md`、`images-portability.md`、`testing.md`、`release.md` |
+| 阶段 6：NAS 稳健性与验收（已取消） | 不执行；范围决定见 `roadmap.md` |
 | 阶段 7：打包与发布 | `product.md`、`images-portability.md`、`architecture.md`、`engineering.md`、`testing.md`、`release.md` |
 | 产品范围或术语变更 | `product.md` 及所有受影响模块 |
 | 领域规则变更 | `domain.md`、`testing.md`，必要时补读 `nfo.md` 或 `ui.md` |
